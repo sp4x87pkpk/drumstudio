@@ -1063,7 +1063,7 @@
 
         <div class="spec-box">
           <strong>目前配色方案（虹牌 450 平光水泥漆）：</strong><br />
-          • 天花板與兩根橫梁：虹牌 450 電腦調色莫蘭迪藍（2232 色卡 N188~N210，<code id="spec-ceil-hex">#6E859B</code>）<br />
+          • 天花板與兩根橫梁：虹牌 450 電腦調色莫蘭迪藍（2232 色卡 <strong>N206-6</strong>，<code id="spec-ceil-hex">#7896A3</code>）<br />
           • 四面牆壁 (A1/A2/B1/B2)：虹牌 450 <strong>#4092 百合白</strong> (<code id="spec-wall-hex">#F3EEE1</code>)<br />
           • 全室吸音板布料：<span id="spec-fabric-summary">FB-04 淺米白細平織布 (<code id="spec-panel-hex">#CECAC1</code>)</span><br />
           • 入口厚窗簾：深莫蘭迪復古紅 (<code id="spec-curtain-hex">#73383A</code>)<br />
@@ -1118,8 +1118,8 @@
 
         <div class="toggle-list">
           <label class="toggle-item">
-            <span>天花板／橫梁 2232 莫蘭迪藍 <code id="val-ceil-color" style="font-size:10.5px;color:#64748b;">#6E859B</code></span>
-            <input type="color" id="clr-ceiling" value="#6e859b" style="width:34px;height:22px;border:1px solid #cbd5e1;border-radius:4px;padding:0;cursor:pointer;" />
+            <span>天花板／橫梁 2232 N206-6 莫蘭迪藍 <code id="val-ceil-color" style="font-size:10.5px;color:#64748b;">#7896A3</code></span>
+            <input type="color" id="clr-ceiling" value="#7896a3" style="width:34px;height:22px;border:1px solid #cbd5e1;border-radius:4px;padding:0;cursor:pointer;" />
           </label>
           <label class="toggle-item">
             <span>四面牆 450 #4092 百合白 <code id="val-wall-color" style="font-size:10.5px;color:#64748b;">#F3EEE1</code></span>
@@ -1277,7 +1277,7 @@
       doorAngle: 45,
       autoHideWall: true,
       showCeiling: false,
-      ceilingColor: '#6e859b', // 虹牌 450 電腦調色莫蘭迪藍 (2232 色卡 N188~N210)
+      ceilingColor: '#7896a3', // 虹牌 450 電腦調色莫蘭迪藍 (2232 色卡 N206-6)
       wallColor: '#f3eee1',    // 虹牌 450 #4092 百合白
       panelColor: '#cecac1',   // 預設對應 FB-04 淺米白細平織布 (配色設計頁籤專用)
       panelFabric: 'fb04',     // 'fb01' | 'fb02' | 'fb03' | 'fb04' | 'custom'
@@ -3662,10 +3662,10 @@
           ? `background-image:url('${activeFab.dataUri}');background-size:24px 24px;`
           : `background:${STATE.panelColor};`;
         b3.innerHTML = `
-          <div><span class="tag" style="background:#6e859b;">配色設計</span><strong>虹牌 450 2232 莫蘭迪藍天花/橫梁 (${STATE.ceilingColor.toUpperCase()}) ＋ #4092 百合白牆面 (${STATE.wallColor.toUpperCase()}) ＋ ${fabTitle}</strong></div>
+          <div><span class="tag" style="background:${STATE.ceilingColor};">配色設計</span><strong>虹牌 450 2232 N206-6 莫蘭迪藍天花/橫梁 (${STATE.ceilingColor.toUpperCase()}) ＋ #4092 百合白牆面 (${STATE.wallColor.toUpperCase()}) ＋ ${fabTitle}</strong></div>
           <div>入口厚窗簾：深莫蘭迪復古紅 (${STATE.curtainColor.toUpperCase()}) ｜ 地板：${floorNames[STATE.floorStyle]}</div>`;
         leg.innerHTML = `
-          <div class="legend-item"><span class="legend-box" style="background:${STATE.ceilingColor};"></span>2232 調色莫蘭迪藍 (${STATE.ceilingColor.toUpperCase()})</div>
+          <div class="legend-item"><span class="legend-box" style="background:${STATE.ceilingColor};"></span>2232 N206-6 莫蘭迪藍 (${STATE.ceilingColor.toUpperCase()})</div>
           <div class="legend-item"><span class="legend-box" style="background:${STATE.wallColor};"></span>450 #4092 百合白 (${STATE.wallColor.toUpperCase()})</div>
           <div class="legend-item"><span class="legend-box" style="${fabLegendStyle}"></span>${fabTitle}</div>
           <div class="legend-item"><span class="legend-box" style="background:${STATE.curtainColor};"></span>復古紅厚窗簾 (${STATE.curtainColor.toUpperCase()})</div>
