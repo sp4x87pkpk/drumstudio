@@ -1,8 +1,9 @@
 {
   "meta": {
-    "schemaVersion": "1.0.0",
-    "baselineCommit": "0451aec",
+    "schemaVersion": "2.0.0",
+    "baselineCommit": "420ec65",
     "updatedAt": "2026-12-15",
+    "designStage": "Stage 1 + Stage 2 Locked (Geometry 4 Modulor + M1 Milanese Architectural Poetics)",
     "coordinateSystem": {
       "units": "meters",
       "x": "0.00 (A2 entrance wall) -> 5.90 (A1 rear sealed wall)",
@@ -101,9 +102,9 @@
     "belowWrappedBeamBottomM": 0.077,
     "belowPanelTopClearanceM": 0.078,
     "notes": [
-      "聲寶時尚系列變頻冷暖 AM-NF50DC / AU-NF50DC（5.0 kW），室內機 91.5 × 32.2 × 24.1 cm。",
+      "最終定案維持聲寶時尚系列變頻冷暖 AM-NF50DC / AU-NF50DC（5.0 kW），室內機 91.5 × 32.2 × 24.1 cm。",
       "安裝於 A1 後牆雙封窗接縫水平置中（y = 1.3425 ~ 2.2575 m），頂緣離天花板 15 cm，左右各預留 15 cm 淨空（y = 1.19 ~ 2.41 m）。",
-      "機底 z = 2.428 m，低於原始水泥梁底（2.555 m）12.7 cm、低於 5 cm 三面包覆梁底（2.505 m）7.7 cm。"
+      "機底 z = 2.428 m，低於原始水泥梁底（2.555 m）12.7 cm、低於 5 cm 三面包覆梁底（2.505 m）7.7 cm、高於 A1 封板上緣（2.350 m）7.8 cm。"
     ]
   },
   "paint": {
@@ -115,7 +116,6 @@
     "wallCode": "#4092",
     "defaultPanelFabric": "fb04",
     "defaultPanelColor": "#CECAC1",
-    "curtainColor": "#73383A",
     "areas": {
       "ceilingAndBeamsSqm": 26.8,
       "solidWallsSqm": 41.2,
@@ -124,7 +124,10 @@
   },
   "lighting": {
     "standard": "EN 12464-1",
+    "trackCount": 3,
+    "indirectLedStripRemoved": true,
     "trackZ": 2.86,
+    "trackHalfWidthM": 0.016,
     "mainTracks": [
       {
         "id": "T1",
@@ -176,6 +179,124 @@
       }
     }
   },
+  "electrical": {
+    "panelLocation": "配電箱位於室外，室內採明管配置（實際走管路徑與迴路配置請水電師傅依現場評估建議）",
+    "switches": [
+      {
+        "id": "SW1",
+        "wall": "B2",
+        "x": 0.2,
+        "y": 3.6,
+        "z": 1.2,
+        "label": "新設三迴路燈光開關",
+        "detail": "B2 牆，距 A2 入口牆 20 cm，離地 120 cm",
+        "isLegacy": false
+      },
+      {
+        "id": "SW-OLD",
+        "wall": "B2",
+        "x": 2.95,
+        "y": 3.6,
+        "z": 1.2,
+        "label": "原有舊開關位置（現況）",
+        "detail": "B2 牆中段，距 A2 295 cm，離地 120 cm",
+        "isLegacy": true
+      }
+    ],
+    "outlets": [
+      {
+        "id": "P-AC",
+        "wall": "A1",
+        "x": 5.9,
+        "y": 1.29,
+        "z": 2.41,
+        "voltage": "220V",
+        "gangs": "既有冷氣專用插座盒",
+        "label": "冷氣 220V 電源（現況）",
+        "usage": "A1 聲寶冷氣機左下方（高於下方吸音板上緣 235 cm）",
+        "posText": "A1 牆，距 B1 129 cm，離地 241 cm",
+        "isExisting": true
+      },
+      {
+        "id": "P1",
+        "wall": "A2",
+        "x": 0.0,
+        "y": 0.6,
+        "z": 0.35,
+        "voltage": "110V",
+        "gangs": "雙孔接地",
+        "label": "P1 前區",
+        "usage": "前區樂器與器材（避開 A2-B1 45° 跨角板）",
+        "posText": "A2 牆，距 B1 60 cm，離地 35 cm",
+        "isExisting": false
+      },
+      {
+        "id": "P2",
+        "wall": "B1",
+        "x": 1.4,
+        "y": 0.0,
+        "z": 0.35,
+        "voltage": "110V",
+        "gangs": "四孔雙聯接地",
+        "label": "P2 剪輯桌區",
+        "usage": "電腦、錄音介面、監聽喇叭",
+        "posText": "B1 牆，距 A2 140 cm，離地 35 cm",
+        "isExisting": false
+      },
+      {
+        "id": "P3",
+        "wall": "B1",
+        "x": 2.8,
+        "y": 0.0,
+        "z": 0.35,
+        "voltage": "110V",
+        "gangs": "雙孔接地",
+        "label": "P3 左中區",
+        "usage": "音箱與立燈",
+        "posText": "B1 牆，距 A2 280 cm，離地 35 cm",
+        "isExisting": false
+      },
+      {
+        "id": "P4",
+        "wall": "B1",
+        "x": 4.6,
+        "y": 0.0,
+        "z": 0.35,
+        "voltage": "110V",
+        "gangs": "四孔雙聯接地",
+        "label": "P4 後區鼓組",
+        "usage": "錄音器材、電鼓、監聽、燈具",
+        "posText": "B1 牆，距 A2 460 cm，離地 35 cm",
+        "isExisting": false
+      },
+      {
+        "id": "P5",
+        "wall": "B2",
+        "x": 2.7,
+        "y": 3.6,
+        "z": 0.35,
+        "voltage": "110V",
+        "gangs": "雙孔接地",
+        "label": "P5 右中區",
+        "usage": "沙發區與吉他音箱",
+        "posText": "B2 牆，距 A2 270 cm，離地 35 cm",
+        "isExisting": false
+      },
+      {
+        "id": "P6",
+        "wall": "B2",
+        "x": 4.5,
+        "y": 3.6,
+        "z": 0.35,
+        "voltage": "110V",
+        "gangs": "雙孔接地",
+        "label": "P6 後右區",
+        "usage": "PA 監聽、除濕機",
+        "posText": "B2 牆，距 A2 450 cm，離地 35 cm",
+        "isExisting": false
+      }
+    ]
+  },
   "ceilingAcoustic": {
     "cloudDrop": 0.18,
     "cloudThickness": 0.05,
@@ -183,6 +304,8 @@
     "cloudLenY": 0.6,
     "cloudCenterZ": 2.695,
     "cloudBottomZ": 2.67,
+    "cloudFabric": "FB-04 淺米白",
+    "cloudColor": "#CECAC1",
     "clouds": [
       { "id": "C1", "cx": 2.65, "cy": 1.18 },
       { "id": "C2", "cx": 2.65, "cy": 1.8 },
@@ -193,7 +316,11 @@
     ],
     "beamWrap": {
       "sides": ["front", "bottom", "back"],
+      "segmentsPerSide": 3,
+      "panelCount": 9,
       "thickness": 0.05,
+      "fabric": "冷霧藍灰",
+      "color": "#8FA5AF",
       "wrappedXStart": 4.565,
       "wrappedXEnd": 4.93,
       "wrappedBottomZ": 2.505
@@ -205,6 +332,8 @@
       "panelLength": 1.18,
       "panelThickness": 0.1,
       "angleDeg": 45,
+      "fabric": "FB-03 花紗暖炭灰",
+      "color": "#83817C",
       "panels": [
         { "id": "S1", "side": "B1", "yStart": 0.01, "yCenter": 0.6, "yEnd": 1.19 },
         { "id": "S2", "side": "B2", "yStart": 2.41, "yCenter": 3.0, "yEnd": 3.59 }
@@ -216,49 +345,80 @@
     }
   },
   "wallAcoustic": {
+    "geometryScheme": "modulor",
+    "geometryName": "幾何 4：柯比意《模矩》切分節奏與水泥休止符",
+    "paletteScheme": "m1-milan",
+    "paletteName": "M1 經典米蘭（Studiopepe）× 泰特 1960",
     "standardGap": 0.075,
-    "customGap": 0.02,
+    "customGap": 0.05,
     "thickness": 0.05,
-    "standardPanelCountTotal": 15,
-    "standardWallPanelCount": 9,
+    "totalPanelsAllZones": 46,
+    "standardPanelCountTotal": 14,
+    "standardWallPanelCount": 8,
     "standardCloudPanelCount": 6,
     "a1PanelTopAlignedZ": 2.35,
-    "a1DoorOption": "B",
+    "a1CoveragePct": 68.0,
+    "a2CoveragePct": 44.4,
     "standardPanels": [
-      { "id": "W-B1-1", "wall": "B1", "x": 1.4, "y": 0.0, "z": 1.45, "w": 0.6, "h": 1.2 },
-      { "id": "W-B1-2", "wall": "B1", "x": 2.45, "y": 0.0, "z": 1.45, "w": 0.6, "h": 1.2 },
-      { "id": "W-B1-3", "wall": "B1", "x": 3.55, "y": 0.0, "z": 1.45, "w": 0.6, "h": 1.2 },
-      { "id": "W-B1-4", "wall": "B1", "x": 4.35, "y": 0.0, "z": 1.45, "w": 0.6, "h": 1.2 },
-      { "id": "W-B2-1", "wall": "B2", "x": 1.4, "y": 3.6, "z": 1.45, "w": 0.6, "h": 1.2 },
-      { "id": "W-B2-2", "wall": "B2", "x": 2.45, "y": 3.6, "z": 1.45, "w": 0.6, "h": 1.2 },
-      { "id": "W-B2-3", "wall": "B2", "x": 3.55, "y": 3.6, "z": 1.45, "w": 0.6, "h": 1.2 },
-      { "id": "W-B2-4", "wall": "B2", "x": 4.35, "y": 3.6, "z": 1.45, "w": 0.6, "h": 1.2 },
-      { "id": "W-A2-L", "wall": "A2", "x": 0.0, "y": 0.6, "z": 1.555, "w": 0.6, "h": 1.2 }
+      { "id": "W-B1-1", "wall": "B1", "x": 1.4, "y": 0.0, "z": 1.45, "w": 0.6, "h": 1.2, "fabric": "FB-04 淺米白", "color": "#CECAC1" },
+      { "id": "W-B1-2", "wall": "B1", "x": 2.45, "y": 0.0, "z": 1.45, "w": 0.6, "h": 1.2, "fabric": "鼠尾草灰綠", "color": "#A6A28B" },
+      { "id": "W-B1-3", "wall": "B1", "x": 3.55, "y": 0.0, "z": 1.45, "w": 0.6, "h": 1.2, "fabric": "FB-04 淺米白", "color": "#CECAC1" },
+      { "id": "W-B1-4", "wall": "B1", "x": 4.35, "y": 0.0, "z": 1.45, "w": 0.6, "h": 1.2, "fabric": "鼠尾草灰綠", "color": "#A6A28B" },
+      { "id": "W-B2-1", "wall": "B2", "x": 1.4, "y": 3.6, "z": 1.45, "w": 0.6, "h": 1.2, "fabric": "FB-04 淺米白", "color": "#CECAC1" },
+      { "id": "W-B2-2", "wall": "B2", "x": 2.45, "y": 3.6, "z": 1.45, "w": 0.6, "h": 1.2, "fabric": "鼠尾草灰綠", "color": "#A6A28B" },
+      { "id": "W-B2-3", "wall": "B2", "x": 3.55, "y": 3.6, "z": 1.45, "w": 0.6, "h": 1.2, "fabric": "FB-04 淺米白", "color": "#CECAC1" },
+      { "id": "W-B2-4", "wall": "B2", "x": 4.35, "y": 3.6, "z": 1.45, "w": 0.6, "h": 1.2, "fabric": "鼠尾草灰綠", "color": "#A6A28B" }
     ],
     "customPanels": [
-      { "id": "C-A1-D1", "wall": "A1", "label": "A1 封門上板", "yStart": 2.715, "yEnd": 3.6, "zStart": 1.175, "zEnd": 2.35, "wCm": 88.5, "hCm": 117.5, "color": "#5b8a72" },
-      { "id": "C-A1-D2", "wall": "A1", "label": "A1 封門下板", "yStart": 2.715, "yEnd": 3.6, "zStart": 0.0, "zEnd": 1.175, "wCm": 88.5, "hCm": 117.5, "color": "#5b8a72" },
-      { "id": "C-A1-WR", "wall": "A1", "label": "A1 封窗右板", "yStart": 1.8, "yEnd": 2.715, "zStart": 1.035, "zEnd": 2.35, "wCm": 91.5, "hCm": 131.5, "color": "#5b7fa6" },
-      { "id": "C-A1-WL", "wall": "A1", "label": "A1 封窗左板", "yStart": 0.695, "yEnd": 1.8, "zStart": 1.035, "zEnd": 2.35, "wCm": 110.5, "hCm": 131.5, "color": "#4a909e" },
-      { "id": "C-A2-W1", "wall": "A2", "label": "A2 封窗左板", "yStart": 1.2, "yEnd": 1.95, "zStart": 0.955, "zEnd": 2.555, "wCm": 75.0, "hCm": 160.0, "color": "#b87d56" },
-      { "id": "C-A2-W2", "wall": "A2", "label": "A2 封窗右板", "yStart": 1.95, "yEnd": 2.7, "zStart": 0.955, "zEnd": 2.555, "wCm": 75.0, "hCm": 160.0, "color": "#b87d56" },
-      { "id": "C-A2-TR", "wall": "A2", "label": "A2 門上氣窗", "yStart": 2.7, "yEnd": 3.506, "zStart": 2.065, "zEnd": 2.555, "wCm": 80.6, "hCm": 49.0, "measuredHCm": 49.5, "color": "#8b7299" }
+      { "id": "A1-01", "wall": "A1", "yStart": 0.66, "yEnd": 1.36, "zStart": 1.0, "zEnd": 1.54, "wCm": 70.0, "hCm": 54.0, "tone": "D2 暖炭灰", "color": "#6B6567" },
+      { "id": "A1-02", "wall": "A1", "yStart": 0.66, "yEnd": 1.36, "zStart": 1.54, "zEnd": 2.35, "wCm": 70.0, "hCm": 81.0, "tone": "D0 珍珠白", "color": "#CFCFD0" },
+      { "id": "A1-03", "wall": "A1", "yStart": 1.36, "yEnd": 2.22, "zStart": 0.78, "zEnd": 1.66, "wCm": 86.0, "hCm": 88.0, "tone": "D1 暖陶土", "color": "#AC7C66" },
+      { "id": "A1-04", "wall": "A1", "yStart": 1.36, "yEnd": 2.22, "zStart": 1.66, "zEnd": 2.35, "wCm": 86.0, "hCm": 69.0, "tone": "D2 暖炭灰", "color": "#6B6567" },
+      { "id": "A1-05", "wall": "A1", "yStart": 2.22, "yEnd": 2.68, "zStart": 1.0, "zEnd": 1.78, "wCm": 46.0, "hCm": 78.0, "tone": "D0 珍珠白", "color": "#CFCFD0" },
+      { "id": "A1-06", "wall": "A1", "yStart": 2.22, "yEnd": 2.68, "zStart": 1.78, "zEnd": 2.35, "wCm": 46.0, "hCm": 57.0, "tone": "D1 暖陶土", "color": "#AC7C66" },
+      { "id": "A1-07", "wall": "A1", "yStart": 2.68, "yEnd": 3.6, "zStart": 0.0, "zEnd": 0.88, "wCm": 92.0, "hCm": 88.0, "tone": "D0 珍珠白", "color": "#CFCFD0" },
+      { "id": "A1-08", "wall": "A1", "yStart": 2.68, "yEnd": 3.6, "zStart": 0.88, "zEnd": 1.45, "wCm": 92.0, "hCm": 57.0, "tone": "D2 暖炭灰", "color": "#6B6567" },
+      { "id": "A1-09", "wall": "A1", "yStart": 2.68, "yEnd": 3.6, "zStart": 1.45, "zEnd": 2.35, "wCm": 92.0, "hCm": 90.0, "tone": "D1 暖陶土", "color": "#AC7C66" },
+      { "id": "A2-01", "wall": "A2", "yStart": 0.86, "yEnd": 1.48, "zStart": 0.92, "zEnd": 1.64, "wCm": 62.0, "hCm": 72.0, "tone": "D0 珍珠白", "color": "#CFCFD0" },
+      { "id": "A2-02", "wall": "A2", "yStart": 0.86, "yEnd": 1.48, "zStart": 1.64, "zEnd": 2.065, "wCm": 62.0, "hCm": 42.5, "tone": "D2 暖炭灰", "color": "#6B6567" },
+      { "id": "A2-03", "wall": "A2", "yStart": 1.48, "yEnd": 2.22, "zStart": 0.64, "zEnd": 1.5, "wCm": 74.0, "hCm": 86.0, "tone": "D1 暖陶土", "color": "#AC7C66" },
+      { "id": "A2-04", "wall": "A2", "yStart": 1.48, "yEnd": 2.22, "zStart": 1.5, "zEnd": 2.065, "wCm": 74.0, "hCm": 56.5, "tone": "D0 珍珠白", "color": "#CFCFD0" },
+      { "id": "A2-05", "wall": "A2", "yStart": 2.22, "yEnd": 2.7, "zStart": 0.94, "zEnd": 2.065, "wCm": 48.0, "hCm": 112.5, "tone": "D2 暖炭灰", "color": "#6B6567" },
+      { "id": "A2-06", "wall": "A2", "yStart": 0.86, "yEnd": 1.86, "zStart": 2.065, "zEnd": 2.555, "wCm": 100.0, "hCm": 49.0, "tone": "D1 暖陶土", "color": "#AC7C66" },
+      { "id": "A2-07", "wall": "A2", "yStart": 1.86, "yEnd": 2.6, "zStart": 2.065, "zEnd": 2.555, "wCm": 74.0, "hCm": 49.0, "tone": "D2 暖炭灰", "color": "#6B6567" },
+      { "id": "A2-08", "wall": "A2", "yStart": 2.6, "yEnd": 3.55, "zStart": 2.065, "zEnd": 2.555, "wCm": 95.0, "hCm": 49.0, "tone": "D0 珍珠白", "color": "#CFCFD0" }
     ],
     "cornerTraps": [
-      { "id": "BT-A2-B1", "corner": "A2-B1", "xCenter": 0.175, "yCenter": 0.175, "size": 0.35, "height": 2.535 },
-      { "id": "BT-A1-B1", "corner": "A1-B1", "xCenter": 5.725, "yCenter": 0.175, "size": 0.35, "height": 2.535 }
+      { "id": "BT-A2-B1-L", "corner": "A2-B1", "mode": "straddle45", "w": 0.6, "h": 1.2, "thickness": 0.1, "zCenter": 0.6, "fabric": "FB-03 花紗暖炭灰", "color": "#83817C" },
+      { "id": "BT-A2-B1-U", "corner": "A2-B1", "mode": "straddle45", "w": 0.6, "h": 1.2, "thickness": 0.1, "zCenter": 1.8, "fabric": "FB-03 花紗暖炭灰", "color": "#83817C" },
+      { "id": "BT-A1-B1-L", "corner": "A1-B1", "mode": "straddle45", "w": 0.6, "h": 1.2, "thickness": 0.1, "zCenter": 0.6, "fabric": "FB-03 花紗暖炭灰", "color": "#83817C" },
+      { "id": "BT-A1-B1-U", "corner": "A1-B1", "mode": "straddle45", "w": 0.6, "h": 1.2, "thickness": 0.1, "zCenter": 1.8, "fabric": "FB-03 花紗暖炭灰", "color": "#83817C" }
     ],
     "notes": [
-      "常規吸音板（60 × 120 × 5 cm）共 15 片：天花板吸音雲 6 片 ＋ B1 牆 4 片 ＋ B2 牆 4 片 ＋ A2 左實牆 1 片。",
-      "A1 左實牆（寬 69.5 cm）取消原 60 × 120 常規板，保留 A1-B1 35 cm 落地低頻陷阱柱與剩餘 34.5 cm 百合白牆面留白。",
-      "A1 封門與雙封窗客製板採選項 B，上緣統一水平切齊 z = 2.350 m（距冷氣機底 2.428 m 留 7.8 cm 淨空，距頂角 45° 斜掛下緣 2.405 m 留 5.5 cm 縫）。"
+      "全室共 46 片吸音板（A 區側牆 8 ＋ B 區天花雲 6 ＋ C 區 10 cm 45° 跨角 6 ＋ D 區幾何 4 封板 17 ＋ E 區橫梁三面 9）。",
+      "D 區 A1／A2 封板統一離牆 5 cm 空氣層，上緣切齊 z = 2.350 m（A1）與梁底 z = 2.555 m（A2），嚴格符合自然水泥牆留白規範。",
+      "C 區 45° 跨角低音陷阱採 10 cm 開放式背框（內填雙層 5 cm 60K 岩棉、背面僅封透氣防塵不織布）。"
     ]
   },
   "floor": {
-    "defaultStyle": "dark",
-    "color": "#5A3E2B",
-    "direction": "長向（沿 590.0 cm 縱深方向，A2 至 A1）",
+    "model": "508 原木茶白",
+    "type": "SPC 卡扣地板",
+    "plankSizeMm": [1222, 185, 5],
+    "color": "#CEC0A2",
+    "grainColor": "#BFAE8F",
+    "direction": "長向（沿 590.0 cm 縱深方向，A2 至 A1 錯縫鋪設）",
     "netAreaSqm": 21.24,
-    "netAreaPing": 6.42
+    "netAreaPing": 6.42,
+    "recommendedOrderPcs": "101–104 片"
+  },
+  "furnitureAndRug": {
+    "style": "米蘭建築詩學（Studiopepe）",
+    "ikeaDirection": {
+      "b2Sofa": "LANDSKRONA 金棕色皮革小雙人沙發（金屬腳）",
+      "b2Table": "STOCKHOLM 2025 玻璃原木圓茶几",
+      "b1Desk": "MITTZON 淺橡木白框剪輯工作桌",
+      "a1Cabinet": "EKET 模組收納櫃（白＋鼠尾草灰綠）"
+    },
+    "drumRugStatus": "deferred"
   }
 }

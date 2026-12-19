@@ -32,6 +32,7 @@ FORBIDDEN_TRACKED_FILES = {
     "ikea-outdoor-layouts.html",
     "morandi-acoustic-palettes.html",
     "morandi-masters-studio.html",
+    "stage2-milan-studio.html",
     "6df28021ad519d07730b93f338149dee.jpg",
     "b72dee190d9d842daad843010ec51cd1.jpg",
     "f6ff8136782eb54c3913185156c940f8.jpg",
@@ -44,6 +45,7 @@ REQUIRED_GITIGNORE_ENTRIES = {
     "ikea-outdoor-layouts.html",
     "morandi-acoustic-palettes.html",
     "morandi-masters-studio.html",
+    "stage2-milan-studio.html",
 }
 
 
@@ -62,6 +64,7 @@ def render_room_config_js(spec: dict) -> str:
         "export const AC_SPEC = STUDIO_SPEC.ac;\n"
         "export const PAINT_SPEC = STUDIO_SPEC.paint;\n"
         "export const LIGHTING_SPEC = STUDIO_SPEC.lighting;\n"
+        "export const ELECTRICAL_SPEC = STUDIO_SPEC.electrical;\n"
         "export const CEILING_ACOUSTIC_SPEC = STUDIO_SPEC.ceilingAcoustic;\n"
         "export const WALL_ACOUSTIC_SPEC = STUDIO_SPEC.wallAcoustic;\n"
         "export const FLOOR_SPEC = STUDIO_SPEC.floor;\n"
@@ -171,8 +174,40 @@ def check_spec_and_parity(errors: list[str], warnings: list[str]) -> dict | None
         if ac["yStart"] <= spot_y <= ac["yEnd"]:
             errors.append(f"Recess track spot y={spot_y} overlaps SAMPO AC y={ac['yStart']}..{ac['yEnd']}")
 
+    # 3-track vs 46-panel zero-collision checks
+    half_t = lt.get("trackHalfWidthM", 0.016)
+    cloud_hy = ca["cloudLenY"] / 2.0
+    cloud_hx = ca["cloudLenX"] / 2.0
+    for trk in lt["mainTracks"]:
+        if trk["xEnd"] >= ca["beamWrap"]["wrappedXStart"]:
+            errors.append(
+                f"Main track {trk['id']} xEnd ({trk['xEnd']}) overlaps wrapped beam front ({ca['beamWrap']['wrappedXStart']})"
+            )
+        for cl in ca["clouds"]:
+            x_overlap = not (trk["xEnd"] <= cl["cx"] - cloud_hx or trk["xStart"] >= cl["cx"] + cloud_hx)
+            y_overlap = not (trk["y"] + half_t <= cl["cy"] - cloud_hy or trk["y"] - half_t >= cl["cy"] + cloud_hy)
+            if x_overlap and y_overlap:
+                errors.append(f"Main track {trk['id']} (y={trk['y']}) overlaps ceiling cloud {cl['id']} (y={cl['cy']})")
+
+    t3_x = lt["recessTrack"]["x"]
+    if t3_x - half_t <= ca["beamWrap"]["wrappedXEnd"]:
+        errors.append(f"Recess track T3 x={t3_x} overlaps beam back wrap ({ca['beamWrap']['wrappedXEnd']})")
+    if t3_x + half_t >= ca["slantCorner"]["frontMostX"]:
+        errors.append(f"Recess track T3 x={t3_x} overlaps A1 top-corner 45-deg trap ({ca['slantCorner']['frontMostX']})")
+
+    total_actual = (
+        len(wa["standardPanels"])
+        + len(ca["clouds"])
+        + len(wa["cornerTraps"])
+        + ca["slantCorner"]["count"]
+        + len(wa["customPanels"])
+        + ca["beamWrap"]["panelCount"]
+    )
+    if total_actual != wa["totalPanelsAllZones"]:
+        errors.append(f"Total panel count ({total_actual}) != wallAcoustic.totalPanelsAllZones ({wa['totalPanelsAllZones']})")
+
     if not errors:
-        print("[OK] Acoustic, AC, and lighting clearance invariants verified")
+        print("[OK] Acoustic (46 panels), AC, and 3-track lighting zero-collision invariants verified")
     return spec
 
 
@@ -181,7 +216,12 @@ def check_index_drift(spec: dict, errors: list[str]) -> None:
         errors.append("Missing index.html")
         return
 
-    room_consts = parse_index_room_constants(INDEX_HTML_PATH.read_text(encoding="utf-8"))
+    html_text = INDEX_HTML_PATH.read_text(encoding="utf-8")
+    if "from './room-config.js'" in html_text or 'from "./room-config.js"' in html_text:
+        print("[OK] index.html drift check: imports single-source-of-truth ./room-config.js directly")
+        return
+
+    room_consts = parse_index_room_constants(html_text)
     st = spec["studio"]
     ac = spec["ac"]
     wa = spec["wallAcoustic"]
