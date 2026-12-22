@@ -1,0 +1,1651 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>鼓房空間規劃視覺確認圖 — 5.90 × 3.60 × 2.90 m</title>
+  <style>
+    :root {
+      --bg: #f6f6f4;
+      --surface: #ffffff;
+      --surface-alt: #fafaf8;
+      --ink: #1e242b;
+      --muted: #5f6974;
+      --line: #d9dde2;
+      --line-strong: #9aa4b0;
+      --accent: #2c4a5e;
+      --accent-soft: #e9f0f4;
+      --ac: #0d7490;
+      --ac-soft: #e6f6fa;
+      --elec: #b45309;
+      --elec-soft: #fef3c7;
+      --stage1: #334155;
+      --stage1-fill: #dce3ea;
+      --stage2: #0f766e;
+      --stage2-fill: #d9f2ef;
+      --furn: #6b5b4d;
+      --furn-fill: #f0ebe4;
+      --mono: "JetBrains Mono", "Consolas", "SFMono-Regular", monospace;
+      --sans: "Noto Sans TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .app-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      padding: 16px 24px 0 24px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .title-group .subtitle {
+      margin-top: 2px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      font-family: var(--mono);
+    }
+
+    .pill {
+      padding: 3px 9px;
+      border-radius: 4px;
+      border: 1px solid var(--line);
+      background: var(--surface-alt);
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      border: 1px solid rgba(0, 0, 0, 0.2);
+      display: inline-block;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      border-bottom: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 10px 16px;
+      cursor: pointer;
+      border-radius: 6px 6px 0 0;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .tab-btn:hover {
+      background: var(--surface-alt);
+      color: var(--ink);
+    }
+
+    .tab-btn.active {
+      background: var(--bg);
+      color: var(--accent);
+      border-color: var(--line);
+      position: relative;
+      top: 1px;
+    }
+
+    main {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 20px 24px 40px 24px;
+    }
+
+    .sheet {
+      display: none;
+    }
+
+    .sheet.active {
+      display: block;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .chk-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--ink);
+      cursor: pointer;
+      user-select: none;
+      padding: 4px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--line);
+      background: var(--surface-alt);
+    }
+
+    .layout-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(320px, 0.95fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1080px) {
+      .layout-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .card-head {
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface-alt);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .card-head h2 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .card-head .tag {
+      font-size: 11.5px;
+      font-family: var(--mono);
+      color: var(--muted);
+    }
+
+    .card-body {
+      padding: 14px 16px;
+    }
+
+    .svg-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    svg.plan {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: #ffffff;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-box {
+      width: 14px;
+      height: 10px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    table.spec {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    table.spec th,
+    table.spec td {
+      text-align: left;
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    table.spec th {
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--surface-alt);
+      font-size: 11.5px;
+      white-space: nowrap;
+    }
+
+    table.spec td.mono {
+      font-family: var(--mono);
+      font-size: 11.8px;
+      white-space: nowrap;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: var(--mono);
+      white-space: nowrap;
+    }
+
+    .badge-ac { background: var(--ac-soft); color: var(--ac); border: 1px solid #bae6fd; }
+    .badge-elec { background: var(--elec-soft); color: var(--elec); border: 1px solid #fde68a; }
+    .badge-s1 { background: var(--stage1-fill); color: var(--stage1); border: 1px solid #cbd5e1; }
+    .badge-s2 { background: var(--stage2-fill); color: var(--stage2); border: 1px solid #99f6e4; }
+
+    .elev-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .elev-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .note-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: var(--surface-alt);
+      border-left: 3px solid var(--accent);
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .note-box strong {
+      color: var(--ink);
+    }
+
+    .stack-gap > * + * {
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-top">
+      <div class="title-group">
+        <h1>鼓房空間規劃視覺確認圖（5.90 × 3.60 × 2.90 m）</h1>
+        <div class="subtitle">三工種與機能分圖確認：水電與機電整合 ／ 吸音板分期配置 ／ 教學機能與動線（尚未進入配色階段）</div>
+      </div>
+      <div class="meta-pills">
+        <span class="pill"><span class="swatch-dot" style="background:#7896A3;"></span>天花既有油漆 N206-6 莫蘭迪藍</span>
+        <span class="pill"><span class="swatch-dot" style="background:#F3EEE1;"></span>牆面既有油漆 #4092 百合白</span>
+        <span class="pill">淨面積 21.24 m²（6.42 坪）</span>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="mep" role="tab">1. 水電與機電整合圖（軌道燈・插座・冷氣預留）</button>
+      <button class="tab-btn" data-tab="acoustic" role="tab">2. 吸音板獨立配置圖（46 片理論最佳版・分期排程）</button>
+      <button class="tab-btn" data-tab="teaching" role="tab">3. 教學機能與動線確認圖（鼓組・樂器架・1↔5 人休息角）</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- SHEET 1: MEP -->
+    <section id="sheet-mep" class="sheet active">
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <span style="font-weight:700;font-size:13px;">工種範圍：水電（單切開關・三條黑色明裝軌道・5 組 110V 插座）＋ 獨立冷氣工種預留位</span>
+        </div>
+        <div class="toolbar-group">
+          <label class="chk-label"><input type="checkbox" id="chk-mep-acoustic" checked /> 顯示吸音板與橫梁淨空參考線</label>
+        </div>
+      </div>
+
+      <div class="layout-grid">
+        <div class="stack-gap">
+          <div class="card">
+            <div class="card-head">
+              <h2>平面配置圖（俯視：X = 0.00 A2 入口牆 → 5.90 A1 後牆）</h2>
+              <span class="tag">比例尺 1 m 格線 · 單位 m / cm</span>
+            </div>
+            <div class="card-body">
+              <div class="svg-wrap" id="svg-mep-plan"></div>
+              <div class="legend">
+                <span class="legend-item"><span class="legend-box" style="background:#111827;"></span>霧面黑明裝軌道（T1 / T2 / T3，單迴路全開）</span>
+                <span class="legend-item"><span class="legend-box" style="background:#f59e0b;border:1px solid #b45309;"></span>110V 插座（離地 35 cm，共 5 組 14 孔）</span>
+                <span class="legend-item"><span class="legend-box" style="background:#e6f6fa;border:1.5px dashed #0d7490;"></span>冷氣預留區 AM-NF50DC（A1 牆置中、離頂 15 cm）</span>
+                <span class="legend-item"><span class="legend-box" style="background:#eef2f6;border:1px dashed #94a3b8;"></span>天花吸音雲／跨角陷阱淨空參考</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>A1 後牆立面高程淨空圖（冷氣・220V 插座・橫梁・梁後短軌 T3）</h2>
+              <span class="tag">面向 A1 後牆（左 B1 y=0.00 → 右 B2 y=3.60 m）</span>
+            </div>
+            <div class="card-body">
+              <div class="svg-wrap" id="svg-mep-a1"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stack-gap">
+          <div class="card">
+            <div class="card-head">
+              <h2>水電工種規格表（軌道燈與開關）</h2>
+              <span class="tag">EN 12464-1 · 4000K · 單迴路</span>
+            </div>
+            <div class="card-body">
+              <table class="spec">
+                <thead>
+                  <tr><th>項目</th><th>座標與尺寸</th><th>規格說明</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>SW1 主開關</strong></td>
+                    <td class="mono">B2 x=20 cm<br/>z=120 cm</td>
+                    <td>單迴路傳統機械開關，一鍵全開 T1 + T2 + T3（另 B2 x=295 cm 為既有舊開關現況）</td>
+                  </tr>
+                  <tr>
+                    <td><strong>T1 / T2 主長軌</strong></td>
+                    <td class="mono">y=85 / 275 cm<br/>x=50~455 cm</td>
+                    <td>霧面黑明裝軌道各 4.05 m，止於中央橫梁包覆前緣（456.5 cm），避開中央 6 片天花吸音雲；各配 1 m 防眩線條燈 ×2 ＋ 深杯 COB 射燈 ×2</td>
+                  </tr>
+                  <tr>
+                    <td><strong>T3 梁後短軌</strong></td>
+                    <td class="mono">x=520 cm<br/>y=60~300 cm</td>
+                    <td>霧面黑明裝軌道 2.40 m；配 2 盞深杯 COB 射燈於 y=110 / 250 cm，避開冷氣機身與左右 15 cm 淨空</td>
+                  </tr>
+                  <tr>
+                    <td><strong>光學基準</strong></td>
+                    <td class="mono">4000K / 214W</td>
+                    <td>全室統一 4000K 自然白、防眩 UGR ≤ 19、演色性 Ra ≥ 90；氛圍與局部暖光由插電立燈負責</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>110V 插座定案點位（5 組共 14 孔）</h2>
+              <span class="tag">統一離地 z = 35 cm</span>
+            </div>
+            <div class="card-body">
+              <table class="spec">
+                <thead>
+                  <tr><th>編號</th><th>牆面與位置</th><th>孔數</th><th>對應教學與立燈用途</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="badge badge-elec">P1</span></td>
+                    <td class="mono">A2 距 B1 60 cm</td>
+                    <td class="mono">雙孔接地</td>
+                    <td>前段休息角落地立燈、沙發左側備課充電（避開 A2-B1 跨角 42.4 cm）</td>
+                  </tr>
+                  <tr>
+                    <td><span class="badge badge-elec">P3</span></td>
+                    <td class="mono">B1 距 A2 275 cm</td>
+                    <td class="mono">雙孔接地</td>
+                    <td>前段沙發右側淨空處，備課筆電、中段音箱或移動燈具</td>
+                  </tr>
+                  <tr>
+                    <td><span class="badge badge-elec">P4</span></td>
+                    <td class="mono">B1 距 A2 460 cm</td>
+                    <td class="mono">四孔雙聯</td>
+                    <td>鼓組左後核心：老師工作推車（筆電／介面／混音器）、左 PA 監聽</td>
+                  </tr>
+                  <tr>
+                    <td><span class="badge badge-elec">P5</span></td>
+                    <td class="mono">B2 距 A2 270 cm</td>
+                    <td class="mono">雙孔接地</td>
+                    <td>右側中段教學區備用（音箱、電扇、吸塵器或臨時燈具）</td>
+                  </tr>
+                  <tr>
+                    <td><span class="badge badge-elec">P6</span></td>
+                    <td class="mono">B2 距 A2 455 cm</td>
+                    <td class="mono">四孔雙聯</td>
+                    <td>鼓組右後＋樂器架：後段暖光立燈／夾燈、右 PA 監聽、除濕機</td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="note-box">
+                <strong>原 P2（B1 x=140 cm）已取消</strong>：該處改為前段雙人沙發背靠區，改由兩側 P1 與 P3 供電，並將後右 P6 升級為四孔雙聯。
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>冷氣工種預留位置（獨立工種）</h2>
+              <span class="tag">SAMPO AM-NF50DC</span>
+            </div>
+            <div class="card-body">
+              <table class="spec">
+                <tbody>
+                  <tr>
+                    <th>安裝牆面與位置</th>
+                    <td>A1 後牆水平置中（<span class="mono">y = 134.3 ~ 225.8 cm</span>），機身尺寸 <span class="mono">91.5 × 32.2 × 24.1 cm</span></td>
+                  </tr>
+                  <tr>
+                    <th>垂直高程與淨空</th>
+                    <td>頂緣離天花 <span class="mono">15 cm</span>（<span class="mono">z = 242.8 ~ 275.0 cm</span>）；底緣高於 A1 封板上緣（<span class="mono">235 cm</span>）<span class="mono">7.8 cm</span>，低於包覆梁底（<span class="mono">250.5 cm</span>）<span class="mono">7.7 cm</span></td>
+                  </tr>
+                  <tr>
+                    <th>左右維修與氣流淨空</th>
+                    <td>兩側各預留至少 <span class="mono">15 cm</span>（<span class="mono">y = 119.3 ~ 240.8 cm</span>），避開 A1 頂角 45° 斜掛陷阱與 T3 射燈</td>
+                  </tr>
+                  <tr>
+                    <th>既有 220V 電源</th>
+                    <td><span class="badge badge-ac">P-AC</span> 位於 A1 牆距 B1 <span class="mono">129 cm</span>、離地 <span class="mono">241 cm</span>（現況專用盒，高於下方封板）</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SHEET 2: ACOUSTIC -->
+    <section id="sheet-acoustic" class="sheet">
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <span style="font-weight:700;font-size:13px;">施工階段檢視：</span>
+          <button class="seg-btn active" data-ac-phase="all">全部 46 片上限</button>
+          <button class="seg-btn" data-ac-phase="stage1">第一階段必做核心（38 片：B/C/D/E 區）</button>
+          <button class="seg-btn" data-ac-phase="stage2">第二階段實測後分批補掛（8 片：A 區側牆）</button>
+        </div>
+        <div class="toolbar-group">
+          <span style="font-size:12px;color:var(--muted);">圖面採中性工種標示色，非最終布料顏色</span>
+        </div>
+      </div>
+
+      <div class="layout-grid">
+        <div class="card">
+          <div class="card-head">
+            <h2>吸音板平面投影與離牆深度圖（俯視）</h2>
+            <span class="tag">牆面統一離牆 5 cm · 天花離頂 10 cm · 橫梁密貼 0 cm</span>
+          </div>
+          <div class="card-body">
+            <div class="svg-wrap" id="svg-ac-plan"></div>
+            <div class="legend">
+              <span class="legend-item"><span class="legend-box" style="background:#dce3ea;border:1.5px solid #334155;"></span>第一階段核心 38 片（B 天花 6 ＋ C 跨角 6 ＋ D 封板 17 ＋ E 橫梁 9）</span>
+              <span class="legend-item"><span class="legend-box" style="background:#d9f2ef;border:1.5px dashed #0f766e;"></span>第二階段實測分批補掛 8 片（A 區側牆 120×60×10 cm）</span>
+              <span class="legend-item"><span class="legend-box" style="background:#e6f6fa;border:1.5px dashed #0d7490;"></span>冷氣預留區（零碰撞）</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>46 片理論最佳規格、離牆距離與分期總表</h2>
+            <span class="tag">60K 岩棉 · 總備料約 85–88 片（10 cm 計雙層）</span>
+          </div>
+          <div class="card-body">
+            <table class="spec">
+              <thead>
+                <tr><th>分區</th><th>尺寸與板厚</th><th>離牆／離頂</th><th>數量</th><th>階段</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>C 區 跨角陷阱</strong></td>
+                  <td class="mono">120×60×10 cm<br/>(頂角 118×60)</td>
+                  <td class="mono">45° 跨角貼壁<br/>中心腔 21.2 cm</td>
+                  <td class="mono">6 片</td>
+                  <td><span class="badge badge-s1">第一階段</span></td>
+                </tr>
+                <tr>
+                  <td><strong>B 區 天花吸音雲</strong></td>
+                  <td class="mono">120×60×10 cm<br/>(2 排 × 3 片)</td>
+                  <td class="mono">離天花 10 cm<br/>底緣 z=270 cm</td>
+                  <td class="mono">6 片</td>
+                  <td><span class="badge badge-s1">第一階段</span></td>
+                </tr>
+                <tr>
+                  <td><strong>E 區 中央橫梁</strong></td>
+                  <td class="mono">依梁裁切×5 cm<br/>(前／底／背)</td>
+                  <td class="mono">密貼 0 cm<br/>底 z=250.5 cm</td>
+                  <td class="mono">9 片</td>
+                  <td><span class="badge badge-s1">第一階段</span></td>
+                </tr>
+                <tr>
+                  <td><strong>D 區 門窗封板</strong></td>
+                  <td class="mono">幾何 4 不規則<br/>板厚 10 cm</td>
+                  <td class="mono">離牆 5 cm<br/>總凸出 15 cm</td>
+                  <td class="mono">17 片<br/>(A1:9/A2:8)</td>
+                  <td><span class="badge badge-s1">第一階段</span></td>
+                </tr>
+                <tr>
+                  <td><strong>A 區 左右側牆</strong></td>
+                  <td class="mono">120×60×10 cm<br/>(z=85~205 cm)</td>
+                  <td class="mono">離牆 5 cm<br/>總凸出 15 cm</td>
+                  <td class="mono">8 片<br/>(4+4 分批)</td>
+                  <td><span class="badge badge-s2">第二階段</span></td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="note-box">
+              <strong>實測節點說明</strong>：第一階段 38 片完工後先將鼓組進場實打與測試；再依左右牆顫動回音體感，分批補掛 A 區 120×60 側牆標準板（先補中後段 4 片，前段休息區 4 片視需要決定）。59 Hz 單點駐波待日後實測再決定是否追加調諧陷阱。
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="elev-grid">
+        <div class="card">
+          <div class="card-head">
+            <h2>A1 後牆立面（D 區 9 片 · 68.0% 覆蓋 · 離牆 5 cm）</h2>
+            <span class="tag">x = 5.90 m · 含冷氣預留與頂角陷阱</span>
+          </div>
+          <div class="card-body"><div class="svg-wrap" id="svg-elev-a1"></div></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2>A2 入口牆立面（D 區 8 片 · 44.4% 覆蓋 · 離牆 5 cm）</h2>
+            <span class="tag">x = 0.00 m · 總凸出 15 cm 齊平 A2 梁寬</span>
+          </div>
+          <div class="card-body"><div class="svg-wrap" id="svg-elev-a2"></div></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2>B1 左長牆立面（A 區 4 片第二階段 · z = 85~205 cm）</h2>
+            <span class="tag">y = 0.00 m · 下方 85 cm 淨空與 P3/P4 插座</span>
+          </div>
+          <div class="card-body"><div class="svg-wrap" id="svg-elev-b1"></div></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2>B2 右長牆立面（A 區 4 片第二階段 · 梁後 110 cm 留給樂器架）</h2>
+            <span class="tag">y = 3.60 m · 含 SW1 開關與 P5/P6 插座</span>
+          </div>
+          <div class="card-body"><div class="svg-wrap" id="svg-elev-b2"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SHEET 3: TEACHING FUNCTION & FURNITURE -->
+    <section id="sheet-teaching" class="sheet">
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <span style="font-weight:700;font-size:13px;">使用情境切換：</span>
+          <button class="seg-btn active" data-mode="solo">平常 1 人備課／日常教學模式</button>
+          <button class="seg-btn" data-mode="group">3–5 人鼓手聚會討論展開模式</button>
+        </div>
+        <div class="toolbar-group">
+          <label class="chk-label"><input type="checkbox" id="chk-teach-sightline" checked /> 顯示臨時錄影無遮擋視線通道</label>
+          <label class="chk-label"><input type="checkbox" id="chk-teach-overlay" checked /> 疊加吸音板凸出線與 110V 插座</label>
+        </div>
+      </div>
+
+      <div class="layout-grid">
+        <div class="card">
+          <div class="card-head">
+            <h2 id="teach-plan-title">教學機能與家具動線平面確認圖（平常 1 人備課／日常教學模式）</h2>
+            <span class="tag">單套原聲鼓 · 1↔5 人彈性休息角 · 活動式白板與鏡子</span>
+          </div>
+          <div class="card-body">
+            <div class="svg-wrap" id="svg-teach-plan"></div>
+            <div class="legend">
+              <span class="legend-item"><span class="legend-box" style="background:#f0ebe4;border:1.5px solid #6b5b4d;"></span>家具與鼓區配置</span>
+              <span class="legend-item"><span class="legend-box" style="background:#e0f2fe;border:1.5px solid #0369a1;"></span>可移動教學道具（推車・附輪白板・落地防爆鏡）</span>
+              <span class="legend-item"><span class="legend-box" style="background:#fef3c7;border:1.5px solid #b45309;"></span>免鑽牆插電立燈（暖光 2700–3000K）</span>
+              <span class="legend-item"><span class="legend-box" style="background:rgba(44,74,94,0.12);border:1px dashed #2c4a5e;"></span>臨時輕型腳架拍攝視線通道</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stack-gap">
+          <div class="card">
+            <div class="card-head">
+              <h2>教學機能與家具尺寸清單</h2>
+              <span class="tag">不含固定大剪輯桌</span>
+            </div>
+            <div class="card-body">
+              <table class="spec">
+                <thead>
+                  <tr><th>區域</th><th>物件</th><th>參考尺寸</th><th>機能與擺位重點</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>後段鼓區</strong></td>
+                    <td>單套原聲鼓＋鼓毯</td>
+                    <td class="mono">毯 240×180 cm</td>
+                    <td>背靠 A1、面向入口（鼓椅約 x=4.75 m），避開 50% 中心節點</td>
+                  </tr>
+                  <tr>
+                    <td><strong>後段鼓區</strong></td>
+                    <td>老師附輪工作推車</td>
+                    <td class="mono">50×35 cm</td>
+                    <td>放筆電、iPad、節拍器、音訊介面／小混音器，就近接 P4 或 P6</td>
+                  </tr>
+                  <tr>
+                    <td><strong>後段鼓區</strong></td>
+                    <td>PA 主動監聽 ×2</td>
+                    <td class="mono">35×35 cm ×2</td>
+                    <td>置於鼓組斜前左右兩側，供應伴奏外放與雙耳機監聽</td>
+                  </tr>
+                  <tr>
+                    <td><strong>B2 梁後</strong></td>
+                    <td>開放式樂器收納架</td>
+                    <td class="mono">110×40 cm</td>
+                    <td>位於 B2 x=4.70~5.80 m 淨空牆面，收小鼓、鈸袋、鼓棒、踏板、線材</td>
+                  </tr>
+                  <tr>
+                    <td><strong>中段互動</strong></td>
+                    <td>附輪移動磁吸白板</td>
+                    <td class="mono">90×120 cm</td>
+                    <td>不上牆；上課推至鼓組斜前，沒課或討論時可自由轉向收靠</td>
+                  </tr>
+                  <tr>
+                    <td><strong>中段互動</strong></td>
+                    <td>可移動落地全身鏡</td>
+                    <td class="mono">55×165 cm</td>
+                    <td>不上牆；置於鼓組斜前微斜 18°，避免平行回音並可看手腳動作</td>
+                  </tr>
+                  <tr>
+                    <td><strong>前段休息</strong></td>
+                    <td>緊湊型雙人沙發</td>
+                    <td class="mono">155×82 cm</td>
+                    <td>靠 B1 前段（x=0.80~2.35 m），平常 1 人備課休息，聚會坐 2 人</td>
+                  </tr>
+                  <tr>
+                    <td><strong>前段休息</strong></td>
+                    <td>單人椅／軟墊腳凳</td>
+                    <td class="mono">65×65 cm</td>
+                    <td>平常跨腳或放包，討論時為第 3 座位</td>
+                  </tr>
+                  <tr>
+                    <td><strong>前段休息</strong></td>
+                    <td>可堆疊實木圓凳 ×2</td>
+                    <td class="mono">Ø 38 cm ×2</td>
+                    <td>平常疊在沙發旁當邊桌，聚會展開為第 4–5 座位（鼓椅亦可加入）</td>
+                  </tr>
+                  <tr>
+                    <td><strong>氛圍照明</strong></td>
+                    <td>免裝牆插電立燈 ×2</td>
+                    <td class="mono">2700–3000K</td>
+                    <td>前段休息角接 P1、後段樂器架旁接 P6，完全不需動牆面水電</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>空間淨空與動線檢核</h2>
+              <span class="tag">對應 15 cm 牆面吸音板厚度</span>
+            </div>
+            <div class="card-body">
+              <table class="spec">
+                <tbody>
+                  <tr>
+                    <th>入口門開門與進出動線</th>
+                    <td>入口門位於 A2 y=2.70~3.60 m（向外開），B2 前段（x=0.00~2.50 m）保留 105 cm 以上淨寬走道直通鼓區</td>
+                  </tr>
+                  <tr>
+                    <th>沙發與吸音板關係</th>
+                    <td>沙發背靠 B1（x=0.80~2.35 m），椅背高度 ≤ 82 cm，低於上方第二階段側牆吸音板下緣（85 cm）</td>
+                  </tr>
+                  <tr>
+                    <th>臨時錄影拍攝距離</th>
+                    <td>中段 x=1.70~2.40 m 中央走道無高櫃遮擋，臨時架設手機／相機腳架可完整拍入整套鼓組與鼓手</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { STUDIO_SPEC } from './room-config.js';
+
+    const L = STUDIO_SPEC.studio.L; // 5.90
+    const W = STUDIO_SPEC.studio.W; // 3.60
+    const H = STUDIO_SPEC.studio.H; // 2.90
+
+    // Confirmed 5 110V outlets (P2 removed, P6 upgraded to 4-gang)
+    const OUTLETS_5 = [
+      { id: 'P1', wall: 'A2', x: 0.0, y: 0.60, z: 0.35, gangs: '2孔', label: 'P1 雙孔' },
+      { id: 'P3', wall: 'B1', x: 2.75, y: 0.0, z: 0.35, gangs: '2孔', label: 'P3 雙孔' },
+      { id: 'P4', wall: 'B1', x: 4.60, y: 0.0, z: 0.35, gangs: '4孔', label: 'P4 四孔' },
+      { id: 'P5', wall: 'B2', x: 2.70, y: 3.6, z: 0.35, gangs: '2孔', label: 'P5 雙孔' },
+      { id: 'P6', wall: 'B2', x: 4.55, y: 3.6, z: 0.35, gangs: '4孔', label: 'P6 四孔' }
+    ];
+
+    const state = {
+      tab: 'mep',
+      mepShowAcoustic: true,
+      acPhase: 'all',
+      teachMode: 'solo',
+      teachSightline: true,
+      teachOverlay: true
+    };
+
+    // SVG helper
+    function el(tag, attrs = {}, text = '') {
+      const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        node.setAttribute(k, String(v));
+      }
+      if (text !== '') node.textContent = text;
+      return node;
+    }
+
+    // Shared coordinate projection for top-down plan: X left->right, Y top(B1)->bottom(B2)
+    function createPlanCanvas(widthPx = 860, heightPx = 560) {
+      const padL = 68, padR = 54, padT = 56, padB = 56;
+      const scale = Math.min((widthPx - padL - padR) / L, (heightPx - padT - padB) / W);
+      const ox = padL;
+      const oy = padT;
+      const px = (x) => ox + x * scale;
+      const py = (y) => oy + y * scale;
+      const svg = el('svg', { viewBox: `0 0 ${widthPx} ${heightPx}`, class: 'plan' });
+
+      // Light grid
+      const gridG = el('g', { stroke: '#eef0f3', 'stroke-width': 1 });
+      for (let x = 0; x <= 5.9; x += 0.5) {
+        gridG.appendChild(el('line', { x1: px(x), y1: py(0), x2: px(x), y2: py(W) }));
+      }
+      for (let y = 0; y <= 3.6; y += 0.6) {
+        gridG.appendChild(el('line', { x1: px(0), y1: py(y), x2: px(L), y2: py(y) }));
+      }
+      svg.appendChild(gridG);
+
+      // Room interior floor
+      svg.appendChild(el('rect', {
+        x: px(0), y: py(0), width: L * scale, height: W * scale,
+        fill: '#fcfcfa', stroke: '#1e242b', 'stroke-width': 2.4
+      }));
+
+      // Concrete beams (dashed overhead)
+      const b1 = STUDIO_SPEC.studio.beamA1;
+      svg.appendChild(el('rect', {
+        x: px(b1.xStart), y: py(0), width: b1.width * scale, height: W * scale,
+        fill: 'rgba(120,150,163,0.14)', stroke: '#7896A3', 'stroke-width': 1, 'stroke-dasharray': '5 3'
+      }));
+      svg.appendChild(el('text', {
+        x: px(b1.xCenter), y: py(0) - 8, 'text-anchor': 'middle',
+        fill: '#5b7785', 'font-size': 10.5, 'font-family': 'var(--mono)'
+      }, '中央橫梁 x=4.62~4.88'));
+
+      // A2 entrance door (y = 2.70 ~ 3.60, outward swing to -X)
+      const a2 = STUDIO_SPEC.studio.a2;
+      svg.appendChild(el('line', {
+        x1: px(0), y1: py(a2.doorStartY), x2: px(0), y2: py(a2.doorEndY),
+        stroke: '#ffffff', 'stroke-width': 3.5
+      }));
+      // Door leaf open outward 70 deg from hinge (0, 3.60)
+      const rDoor = a2.doorW * scale;
+      const hx = px(0), hy = py(a2.doorEndY);
+      const leafX = hx - rDoor * Math.sin(Math.PI / 3);
+      const leafY = hy - rDoor * Math.cos(Math.PI / 3);
+      svg.appendChild(el('line', {
+        x1: hx, y1: hy, x2: leafX, y2: leafY,
+        stroke: '#475569', 'stroke-width': 2.2
+      }));
+      svg.appendChild(el('path', {
+        d: `M ${px(0)} ${py(a2.doorStartY)} A ${rDoor} ${rDoor} 0 0 0 ${leafX} ${leafY}`,
+        fill: 'none', stroke: '#94a3b8', 'stroke-width': 1.2, 'stroke-dasharray': '3 3'
+      }));
+      svg.appendChild(el('text', {
+        x: px(0) - 8, y: py(3.15), 'text-anchor': 'end',
+        fill: '#334155', 'font-size': 10.5, 'font-weight': 600
+      }, '入口門(外開)'));
+
+      // Ruler ticks X (bottom)
+      for (let x = 0; x <= 5.5; x += 1) {
+        svg.appendChild(el('line', { x1: px(x), y1: py(W), x2: px(x), y2: py(W) + 6, stroke: '#64748b' }));
+        svg.appendChild(el('text', {
+          x: px(x), y: py(W) + 20, 'text-anchor': 'middle',
+          fill: '#64748b', 'font-size': 10.5, 'font-family': 'var(--mono)'
+        }, `${x.toFixed(1)}m`));
+      }
+      svg.appendChild(el('line', { x1: px(L), y1: py(W), x2: px(L), y2: py(W) + 6, stroke: '#64748b' }));
+      svg.appendChild(el('text', {
+        x: px(L), y: py(W) + 20, 'text-anchor': 'middle',
+        fill: '#64748b', 'font-size': 10.5, 'font-family': 'var(--mono)'
+      }, '5.9m'));
+
+      // Wall labels
+      svg.appendChild(el('text', {
+        x: px(L / 2), y: py(0) - 26, 'text-anchor': 'middle',
+        fill: '#1e242b', 'font-size': 12, 'font-weight': 700
+      }, 'B1 左長牆（y = 0.00 m · 全長 5.90 m）'));
+      svg.appendChild(el('text', {
+        x: px(L / 2), y: py(W) + 42, 'text-anchor': 'middle',
+        fill: '#1e242b', 'font-size': 12, 'font-weight': 700
+      }, 'B2 右長牆（y = 3.60 m · 門鉸鏈側）'));
+      svg.appendChild(el('text', {
+        x: px(0) - 42, y: py(W / 2), 'text-anchor': 'middle',
+        transform: `rotate(-90 ${px(0) - 42} ${py(W / 2)})`,
+        fill: '#1e242b', 'font-size': 12, 'font-weight': 700
+      }, 'A2 入口牆（x = 0.00 m · 寬 3.60 m）'));
+      svg.appendChild(el('text', {
+        x: px(L) + 36, y: py(W / 2), 'text-anchor': 'middle',
+        transform: `rotate(90 ${px(L) + 36} ${py(W / 2)})`,
+        fill: '#1e242b', 'font-size': 12, 'font-weight': 700
+      }, 'A1 後牆（x = 5.90 m · 冷氣牆）'));
+
+      return { svg, px, py, scale };
+    }
+
+    function drawAcReservedPlan(g, px, py, scale) {
+      const ac = STUDIO_SPEC.ac;
+      // Clearance zone
+      g.appendChild(el('rect', {
+        x: px(L - ac.depth - 0.04), y: py(ac.clearanceYStart),
+        width: (ac.depth + 0.04) * scale, height: (ac.clearanceYEnd - ac.clearanceYStart) * scale,
+        fill: 'rgba(13,116,144,0.08)', stroke: '#0d7490', 'stroke-width': 1, 'stroke-dasharray': '3 3'
+      }));
+      // AC unit body
+      g.appendChild(el('rect', {
+        x: px(L - ac.depth), y: py(ac.yStart),
+        width: ac.depth * scale, height: ac.width * scale,
+        fill: '#e6f6fa', stroke: '#0d7490', 'stroke-width': 2
+      }));
+      g.appendChild(el('text', {
+        x: px(L - ac.depth / 2), y: py(ac.centerY) + 3, 'text-anchor': 'middle',
+        transform: `rotate(-90 ${px(L - ac.depth / 2)} ${py(ac.centerY)})`,
+        fill: '#0d7490', 'font-size': 10, 'font-weight': 700, 'font-family': 'var(--mono)'
+      }, '冷氣預留 AM-NF50DC'));
+      // P-AC 220V
+      g.appendChild(el('circle', {
+        cx: px(L - 0.04), cy: py(1.29), r: 4.5, fill: '#0d7490', stroke: '#ffffff', 'stroke-width': 1.2
+      }));
+      g.appendChild(el('text', {
+        x: px(L - 0.14), y: py(1.25), 'text-anchor': 'end',
+        fill: '#0d7490', 'font-size': 9.5, 'font-family': 'var(--mono)', 'font-weight': 700
+      }, 'P-AC 220V'));
+    }
+
+    function drawAcousticGhostPlan(g, px, py, scale, solidStyle = false, phaseFilter = 'all') {
+      const showS1 = (phaseFilter === 'all' || phaseFilter === 'stage1');
+      const showS2 = (phaseFilter === 'all' || phaseFilter === 'stage2');
+
+      const s1Fill = solidStyle ? '#dce3ea' : 'rgba(203,213,225,0.28)';
+      const s1Stroke = solidStyle ? '#334155' : '#94a3b8';
+      const s2Fill = solidStyle ? '#d9f2ef' : 'rgba(153,246,228,0.32)';
+      const s2Stroke = solidStyle ? '#0f766e' : '#0f766e';
+
+      // B: Ceiling clouds (Stage 1)
+      if (showS1) {
+        for (const c of STUDIO_SPEC.ceilingAcoustic.clouds) {
+          g.appendChild(el('rect', {
+            x: px(c.cx - 0.6), y: py(c.cy - 0.3), width: 1.2 * scale, height: 0.6 * scale,
+            fill: solidStyle ? 'rgba(220,227,234,0.65)' : 'rgba(226,232,240,0.35)',
+            stroke: s1Stroke, 'stroke-width': solidStyle ? 1.4 : 1, 'stroke-dasharray': '4 3'
+          }));
+          if (solidStyle) {
+            g.appendChild(el('text', {
+              x: px(c.cx), y: py(c.cy) + 3.5, 'text-anchor': 'middle',
+              fill: '#334155', 'font-size': 9.5, 'font-family': 'var(--mono)'
+            }, `B天花 ${c.id}`));
+          }
+        }
+
+        // E: Central beam wrap (Stage 1)
+        const bw = STUDIO_SPEC.ceilingAcoustic.beamWrap;
+        g.appendChild(el('rect', {
+          x: px(bw.wrappedXStart), y: py(0),
+          width: (bw.wrappedXEnd - bw.wrappedXStart) * scale, height: W * scale,
+          fill: solidStyle ? 'rgba(51,65,85,0.18)' : 'rgba(100,116,139,0.1)',
+          stroke: s1Stroke, 'stroke-width': solidStyle ? 1.5 : 1
+        }));
+
+        // C: Vertical 45-deg corner traps (A1-B1 and A2-B1)
+        const leg = 0.6 / Math.SQRT2; // 0.424m
+        const trapPts = [
+          `${px(0)},${py(0)} ${px(leg)},${py(0)} ${px(0)},${py(leg)}`,
+          `${px(L)},${py(0)} ${px(L - leg)},${py(0)} ${px(L)},${py(leg)}`
+        ];
+        for (const pts of trapPts) {
+          g.appendChild(el('polygon', {
+            points: pts, fill: solidStyle ? '#cbd5e1' : 'rgba(148,163,184,0.28)',
+            stroke: s1Stroke, 'stroke-width': solidStyle ? 1.8 : 1
+          }));
+        }
+        // C: A1 top corner slant traps S1 & S2
+        const sc = STUDIO_SPEC.ceilingAcoustic.slantCorner;
+        for (const p of sc.panels) {
+          g.appendChild(el('rect', {
+            x: px(sc.frontMostX), y: py(p.yStart),
+            width: (L - sc.frontMostX) * scale, height: (p.yEnd - p.yStart) * scale,
+            fill: solidStyle ? 'rgba(203,213,225,0.55)' : 'rgba(148,163,184,0.18)',
+            stroke: s1Stroke, 'stroke-width': 1.2, 'stroke-dasharray': '3 2'
+          }));
+        }
+
+        // D: A1 & A2 sealed-opening custom panels (10cm + 5cm gap = 15cm protrusion)
+        const dDepth = 0.15;
+        g.appendChild(el('rect', {
+          x: px(L - dDepth), y: py(0.66), width: dDepth * scale, height: (3.60 - 0.66) * scale,
+          fill: s1Fill, stroke: s1Stroke, 'stroke-width': solidStyle ? 1.6 : 1
+        }));
+        g.appendChild(el('rect', {
+          x: px(0), y: py(0.86), width: dDepth * scale, height: (2.70 - 0.86) * scale,
+          fill: s1Fill, stroke: s1Stroke, 'stroke-width': solidStyle ? 1.6 : 1
+        }));
+      }
+
+      // A: Side wall panels (Stage 2: 10cm + 5cm gap = 15cm protrusion)
+      if (showS2) {
+        const aDepth = 0.15;
+        for (const sp of STUDIO_SPEC.wallAcoustic.standardPanels) {
+          const isB1 = sp.wall === 'B1';
+          g.appendChild(el('rect', {
+            x: px(sp.x - sp.w / 2),
+            y: isB1 ? py(0) : py(W - aDepth),
+            width: sp.w * scale,
+            height: aDepth * scale,
+            fill: s2Fill, stroke: s2Stroke,
+            'stroke-width': solidStyle ? 1.6 : 1,
+            'stroke-dasharray': solidStyle ? '4 2' : '2 2'
+          }));
+          if (solidStyle) {
+            g.appendChild(el('text', {
+              x: px(sp.x), y: isB1 ? py(aDepth) + 12 : py(W - aDepth) - 4,
+              'text-anchor': 'middle', fill: '#0f766e', 'font-size': 9, 'font-family': 'var(--mono)'
+            }, `${sp.id.replace('W-', '')}`));
+          }
+        }
+      }
+    }
+
+    function drawOutletsPlan(g, px, py) {
+      for (const o of OUTLETS_5) {
+        let cx = px(o.x), cy = py(o.y), tx = cx, ty = cy, anchor = 'middle';
+        if (o.wall === 'A2') { cx += 7; tx = cx + 12; ty = cy + 4; anchor = 'start'; }
+        else if (o.wall === 'B1') { cy += 7; ty = cy + 16; }
+        else if (o.wall === 'B2') { cy -= 7; ty = cy - 10; }
+
+        g.appendChild(el('rect', {
+          x: cx - 6, y: cy - 6, width: 12, height: 12, rx: 2,
+          fill: o.gangs === '4孔' ? '#d97706' : '#fef3c7',
+          stroke: '#b45309', 'stroke-width': 1.8
+        }));
+        g.appendChild(el('text', {
+          x: tx, y: ty, 'text-anchor': anchor,
+          fill: '#92400e', 'font-size': 10, 'font-weight': 700, 'font-family': 'var(--mono)'
+        }, o.label));
+      }
+    }
+
+    // 1. RENDER MEP PLAN & A1 ELEVATION
+    function renderMEP() {
+      const container = document.getElementById('svg-mep-plan');
+      container.innerHTML = '';
+      const { svg, px, py, scale } = createPlanCanvas(860, 540);
+
+      if (state.mepShowAcoustic) {
+        const acG = el('g');
+        drawAcousticGhostPlan(acG, px, py, scale, false, 'all');
+        svg.appendChild(acG);
+      }
+
+      // Lighting tracks T1, T2, T3
+      const ltG = el('g');
+      const lt = STUDIO_SPEC.lighting;
+      for (const tr of lt.mainTracks) {
+        ltG.appendChild(el('line', {
+          x1: px(tr.xStart), y1: py(tr.y), x2: px(tr.xEnd), y2: py(tr.y),
+          stroke: '#111827', 'stroke-width': 4, 'stroke-linecap': 'round'
+        }));
+        // Linear fixtures (1.0m)
+        for (const cx of lt.circuits.C1.centersX) {
+          ltG.appendChild(el('rect', {
+            x: px(cx - 0.5), y: py(tr.y) - 5, width: 1.0 * scale, height: 10, rx: 2,
+            fill: '#ffffff', stroke: '#111827', 'stroke-width': 1.8
+          }));
+          ltG.appendChild(el('text', {
+            x: px(cx), y: py(tr.y) - 9, 'text-anchor': 'middle',
+            fill: '#1e242b', 'font-size': 9.5, 'font-family': 'var(--mono)'
+          }, '線條燈 1m'));
+        }
+        // COB spots
+        for (const cx of lt.circuits.C2.centersX) {
+          ltG.appendChild(el('circle', {
+            cx: px(cx), cy: py(tr.y), r: 6.5, fill: '#111827', stroke: '#ffffff', 'stroke-width': 1.5
+          }));
+          ltG.appendChild(el('text', {
+            x: px(cx), y: py(tr.y) + 18, 'text-anchor': 'middle',
+            fill: '#334155', 'font-size': 9, 'font-family': 'var(--mono)'
+          }, 'COB'));
+        }
+        ltG.appendChild(el('text', {
+          x: px(tr.xStart) - 6, y: py(tr.y) + 3.5, 'text-anchor': 'end',
+          fill: '#111827', 'font-size': 10.5, 'font-weight': 700, 'font-family': 'var(--mono)'
+        }, tr.id));
+      }
+
+      // T3 recess track
+      const t3 = lt.recessTrack;
+      ltG.appendChild(el('line', {
+        x1: px(t3.x), y1: py(t3.yStart), x2: px(t3.x), y2: py(t3.yEnd),
+        stroke: '#111827', 'stroke-width': 4, 'stroke-linecap': 'round'
+      }));
+      for (const sy of t3.spotYs) {
+        ltG.appendChild(el('circle', {
+          cx: px(t3.x), cy: py(sy), r: 6.5, fill: '#111827', stroke: '#ffffff', 'stroke-width': 1.5
+        }));
+      }
+      ltG.appendChild(el('text', {
+        x: px(t3.x), y: py(t3.yStart) - 8, 'text-anchor': 'middle',
+        fill: '#111827', 'font-size': 10.5, 'font-weight': 700, 'font-family': 'var(--mono)'
+      }, 'T3 (x=5.20)'));
+      svg.appendChild(ltG);
+
+      // Switches SW1 & SW-OLD
+      const swG = el('g');
+      swG.appendChild(el('rect', {
+        x: px(0.20) - 7, y: py(W) - 14, width: 14, height: 14, rx: 2,
+        fill: '#1e242b', stroke: '#ffffff', 'stroke-width': 1.2
+      }));
+      swG.appendChild(el('text', {
+        x: px(0.20) + 12, y: py(W) - 4, 'text-anchor': 'start',
+        fill: '#1e242b', 'font-size': 10, 'font-weight': 700, 'font-family': 'var(--mono)'
+      }, 'SW1 單切開關'));
+
+      swG.appendChild(el('rect', {
+        x: px(2.95) - 5, y: py(W) - 11, width: 10, height: 10, rx: 2,
+        fill: '#ffffff', stroke: '#94a3b8', 'stroke-width': 1.2, 'stroke-dasharray': '2 1'
+      }));
+      svg.appendChild(swG);
+
+      // Outlets & AC
+      const outG = el('g');
+      drawOutletsPlan(outG, px, py);
+      drawAcReservedPlan(outG, px, py, scale);
+      svg.appendChild(outG);
+
+      container.appendChild(svg);
+
+      // A1 elevation mini diagram
+      const a1Wrap = document.getElementById('svg-mep-a1');
+      a1Wrap.innerHTML = '';
+      const ew = 760, eh = 310, pl = 56, pr = 40, pt = 30, pb = 34;
+      const sc = Math.min((ew - pl - pr) / W, (eh - pt - pb) / H);
+      const ex = (y) => pl + y * sc;
+      const ez = (z) => pt + (H - z) * sc;
+      const s2 = el('svg', { viewBox: `0 0 ${ew} ${eh}`, class: 'plan' });
+
+      s2.appendChild(el('rect', {
+        x: ex(0), y: ez(H), width: W * sc, height: H * sc,
+        fill: '#fcfcfa', stroke: '#1e242b', 'stroke-width': 2
+      }));
+      // Ceiling band
+      s2.appendChild(el('rect', {
+        x: ex(0), y: ez(H), width: W * sc, height: (H - 2.505) * sc,
+        fill: 'rgba(120,150,163,0.12)', stroke: '#7896A3', 'stroke-dasharray': '4 3'
+      }));
+      s2.appendChild(el('text', {
+        x: ex(0.08), y: ez(2.505) - 4, fill: '#5b7785', 'font-size': 10, 'font-family': 'var(--mono)'
+      }, '前方橫梁包覆底緣 z=2.505m'));
+
+      // A1 panel top alignment line z = 2.35m
+      s2.appendChild(el('line', {
+        x1: ex(0.66), y1: ez(2.35), x2: ex(3.60), y2: ez(2.35),
+        stroke: '#64748b', 'stroke-width': 1.2, 'stroke-dasharray': '4 2'
+      }));
+      s2.appendChild(el('text', {
+        x: ex(3.56), y: ez(2.35) + 13, 'text-anchor': 'end',
+        fill: '#475569', 'font-size': 10, 'font-family': 'var(--mono)'
+      }, 'A1 吸音封板上緣 z=2.350m（距冷氣底 7.8cm）'));
+
+      // AC body & clearance
+      const ac = STUDIO_SPEC.ac;
+      s2.appendChild(el('rect', {
+        x: ex(ac.clearanceYStart), y: ez(H), width: (ac.clearanceYEnd - ac.clearanceYStart) * sc, height: (H - ac.zBottom) * sc,
+        fill: 'rgba(13,116,144,0.08)', stroke: '#0d7490', 'stroke-dasharray': '3 3'
+      }));
+      s2.appendChild(el('rect', {
+        x: ex(ac.yStart), y: ez(ac.zTop), width: ac.width * sc, height: ac.height * sc,
+        fill: '#e6f6fa', stroke: '#0d7490', 'stroke-width': 2
+      }));
+      s2.appendChild(el('text', {
+        x: ex(ac.centerY), y: ez((ac.zTop + ac.zBottom) / 2) + 4, 'text-anchor': 'middle',
+        fill: '#0d7490', 'font-size': 11, 'font-weight': 700, 'font-family': 'var(--mono)'
+      }, '冷氣 AM-NF50DC (離頂 15 cm)'));
+
+      // P-AC 220V
+      s2.appendChild(el('rect', {
+        x: ex(1.29) - 5, y: ez(2.41) - 5, width: 10, height: 10, fill: '#0d7490'
+      }));
+      s2.appendChild(el('text', {
+        x: ex(1.29) - 9, y: ez(2.41) + 4, 'text-anchor': 'end',
+        fill: '#0d7490', 'font-size': 9.5, 'font-family': 'var(--mono)', 'font-weight': 700
+      }, 'P-AC (241cm)'));
+
+      // T3 spots projection
+      for (const sy of STUDIO_SPEC.lighting.recessTrack.spotYs) {
+        s2.appendChild(el('circle', { cx: ex(sy), cy: ez(2.84), r: 5.5, fill: '#111827' }));
+        s2.appendChild(el('text', {
+          x: ex(sy), y: ez(2.84) - 9, 'text-anchor': 'middle',
+          fill: '#111827', 'font-size': 9.5, 'font-family': 'var(--mono)'
+        }, `T3 射燈 y=${sy.toFixed(1)}m`));
+      }
+
+      // Z axis labels
+      for (const zv of [0, 1.0, 2.0, 2.35, 2.9]) {
+        s2.appendChild(el('text', {
+          x: ex(0) - 8, y: ez(zv) + 3.5, 'text-anchor': 'end',
+          fill: '#64748b', 'font-size': 10, 'font-family': 'var(--mono)'
+        }, `${zv.toFixed(2)}m`));
+      }
+      a1Wrap.appendChild(s2);
+    }
+
+    // 2. RENDER ACOUSTIC PLAN & 4 ELEVATIONS
+    function renderAcoustic() {
+      const planWrap = document.getElementById('svg-ac-plan');
+      planWrap.innerHTML = '';
+      const { svg, px, py, scale } = createPlanCanvas(860, 540);
+      const acG = el('g');
+      drawAcousticGhostPlan(acG, px, py, scale, true, state.acPhase);
+      drawAcReservedPlan(acG, px, py, scale);
+      svg.appendChild(acG);
+      planWrap.appendChild(svg);
+
+      const showS1 = (state.acPhase === 'all' || state.acPhase === 'stage1');
+      const showS2 = (state.acPhase === 'all' || state.acPhase === 'stage2');
+
+      function drawElevation(targetId, wallLen, panels, extrasFn) {
+        const wrap = document.getElementById(targetId);
+        wrap.innerHTML = '';
+        const ew = 560, eh = 270, pl = 44, pr = 20, pt = 22, pb = 30;
+        const sc = Math.min((ew - pl - pr) / wallLen, (eh - pt - pb) / H);
+        const ox = pl + ((ew - pl - pr) - wallLen * sc) / 2;
+        const ex = (u) => ox + u * sc;
+        const ez = (z) => pt + (H - z) * sc;
+        const s = el('svg', { viewBox: `0 0 ${ew} ${eh}`, class: 'plan' });
+
+        s.appendChild(el('rect', {
+          x: ex(0), y: ez(H), width: wallLen * sc, height: H * sc,
+          fill: '#fcfcfa', stroke: '#1e242b', 'stroke-width': 1.8
+        }));
+
+        if (extrasFn) extrasFn(s, ex, ez, sc);
+
+        for (const p of panels) {
+          const isS2 = p.stage === 2;
+          if (isS2 && !showS2) continue;
+          if (!isS2 && !showS1) continue;
+          s.appendChild(el('rect', {
+            x: ex(p.u0), y: ez(p.z1), width: (p.u1 - p.u0) * sc, height: (p.z1 - p.z0) * sc,
+            fill: isS2 ? '#d9f2ef' : '#dce3ea',
+            stroke: isS2 ? '#0f766e' : '#334155',
+            'stroke-width': 1.5,
+            'stroke-dasharray': isS2 ? '4 2' : 'none'
+          }));
+          const cw = (p.u1 - p.u0) * sc;
+          const ch = (p.z1 - p.z0) * sc;
+          if (cw > 28 && ch > 22) {
+            s.appendChild(el('text', {
+              x: ex((p.u0 + p.u1) / 2), y: ez((p.z0 + p.z1) / 2) + 3,
+              'text-anchor': 'middle', fill: isS2 ? '#0f766e' : '#1e242b',
+              'font-size': 9, 'font-family': 'var(--mono)'
+            }, p.label));
+          }
+        }
+
+        // Z ticks
+        for (const zv of [0, 0.85, 2.05, 2.9]) {
+          s.appendChild(el('text', {
+            x: ex(0) - 6, y: ez(zv) + 3, 'text-anchor': 'end',
+            fill: '#64748b', 'font-size': 9.5, 'font-family': 'var(--mono)'
+          }, `${zv.toFixed(2)}`));
+        }
+        // U ticks
+        for (let u = 0; u <= wallLen; u += 1) {
+          s.appendChild(el('text', {
+            x: ex(u), y: ez(0) + 16, 'text-anchor': 'middle',
+            fill: '#64748b', 'font-size': 9.5, 'font-family': 'var(--mono)'
+          }, `${u.toFixed(0)}m`));
+        }
+        wrap.appendChild(s);
+      }
+
+      // A1 elevation (u = y: 0 -> 3.60)
+      const a1Panels = STUDIO_SPEC.wallAcoustic.customPanels
+        .filter((p) => p.wall === 'A1')
+        .map((p) => ({ u0: p.yStart, u1: p.yEnd, z0: p.zStart, z1: p.zEnd, label: `${Math.round(p.wCm)}×${Math.round(p.hCm)}`, stage: 1 }));
+      drawElevation('svg-elev-a1', W, a1Panels, (s, ex, ez, sc) => {
+        const ac = STUDIO_SPEC.ac;
+        s.appendChild(el('rect', {
+          x: ex(ac.yStart), y: ez(ac.zTop), width: ac.width * sc, height: ac.height * sc,
+          fill: '#e6f6fa', stroke: '#0d7490', 'stroke-width': 1.5, 'stroke-dasharray': '3 2'
+        }));
+        s.appendChild(el('text', {
+          x: ex(ac.centerY), y: ez((ac.zTop + ac.zBottom) / 2) + 3, 'text-anchor': 'middle',
+          fill: '#0d7490', 'font-size': 9, 'font-family': 'var(--mono)'
+        }, '冷氣預留'));
+        if (showS1) {
+          // A1-B1 vertical trap projection (y=0..0.424, z=0..2.40)
+          s.appendChild(el('rect', {
+            x: ex(0), y: ez(2.40), width: 0.424 * sc, height: 2.40 * sc,
+            fill: 'rgba(148,163,184,0.35)', stroke: '#475569', 'stroke-dasharray': '3 2'
+          }));
+          // S1 / S2 top corner traps
+          for (const tp of STUDIO_SPEC.ceilingAcoustic.slantCorner.panels) {
+            s.appendChild(el('rect', {
+              x: ex(tp.yStart), y: ez(H), width: (tp.yEnd - tp.yStart) * sc, height: (H - 2.476) * sc,
+              fill: 'rgba(148,163,184,0.35)', stroke: '#475569', 'stroke-dasharray': '3 2'
+            }));
+          }
+        }
+      });
+
+      // A2 elevation (u = y: 0 -> 3.60)
+      const a2Panels = STUDIO_SPEC.wallAcoustic.customPanels
+        .filter((p) => p.wall === 'A2')
+        .map((p) => ({ u0: p.yStart, u1: p.yEnd, z0: p.zStart, z1: p.zEnd, label: `${Math.round(p.wCm)}×${Math.round(p.hCm)}`, stage: 1 }));
+      drawElevation('svg-elev-a2', W, a2Panels, (s, ex, ez, sc) => {
+        const a2 = STUDIO_SPEC.studio.a2;
+        s.appendChild(el('rect', {
+          x: ex(a2.doorStartY), y: ez(a2.doorH), width: a2.doorW * sc, height: a2.doorH * sc,
+          fill: '#f1f5f9', stroke: '#64748b', 'stroke-width': 1.4
+        }));
+        s.appendChild(el('text', {
+          x: ex(3.15), y: ez(1.03), 'text-anchor': 'middle',
+          fill: '#475569', 'font-size': 10
+        }, '入口門'));
+        if (showS1) {
+          s.appendChild(el('rect', {
+            x: ex(0), y: ez(2.40), width: 0.424 * sc, height: 2.40 * sc,
+            fill: 'rgba(148,163,184,0.35)', stroke: '#475569', 'stroke-dasharray': '3 2'
+          }));
+        }
+        // P1 outlet
+        s.appendChild(el('rect', { x: ex(0.60) - 4, y: ez(0.35) - 4, width: 8, height: 8, fill: '#f59e0b', stroke: '#b45309' }));
+      });
+
+      // B1 & B2 elevations (u = x: 0 -> 5.90)
+      for (const wallName of ['B1', 'B2']) {
+        const stdPanels = STUDIO_SPEC.wallAcoustic.standardPanels
+          .filter((p) => p.wall === wallName)
+          .map((p) => ({ u0: p.x - p.w / 2, u1: p.x + p.w / 2, z0: p.z - p.h / 2, z1: p.z + p.h / 2, label: '60×120', stage: 2 }));
+        drawElevation(wallName === 'B1' ? 'svg-elev-b1' : 'svg-elev-b2', L, stdPanels, (s, ex, ez, sc) => {
+          // Central beam profile
+          const b1 = STUDIO_SPEC.studio.beamA1;
+          s.appendChild(el('rect', {
+            x: ex(b1.xStart), y: ez(H), width: b1.width * sc, height: b1.depth * sc,
+            fill: 'rgba(120,150,163,0.22)', stroke: '#7896A3'
+          }));
+          if (wallName === 'B1' && showS1) {
+            s.appendChild(el('rect', { x: ex(0), y: ez(2.40), width: 0.424 * sc, height: 2.40 * sc, fill: 'rgba(148,163,184,0.35)', stroke: '#475569', 'stroke-dasharray': '3 2' }));
+            s.appendChild(el('rect', { x: ex(L - 0.424), y: ez(2.40), width: 0.424 * sc, height: 2.40 * sc, fill: 'rgba(148,163,184,0.35)', stroke: '#475569', 'stroke-dasharray': '3 2' }));
+          }
+          if (wallName === 'B2') {
+            // Open rack reserved zone x = 4.70 ~ 5.80
+            s.appendChild(el('rect', {
+              x: ex(4.70), y: ez(1.85), width: 1.10 * sc, height: 1.85 * sc,
+              fill: 'rgba(240,235,228,0.65)', stroke: '#8c7a6b', 'stroke-dasharray': '4 2'
+            }));
+            s.appendChild(el('text', {
+              x: ex(5.25), y: ez(0.95), 'text-anchor': 'middle', fill: '#6b5b4d', 'font-size': 9.5
+            }, '開放樂器架預留'));
+            // SW1
+            s.appendChild(el('rect', { x: ex(0.20) - 4, y: ez(1.20) - 4, width: 8, height: 8, fill: '#1e242b' }));
+          }
+          // Outlets on this wall
+          for (const o of OUTLETS_5.filter((i) => i.wall === wallName)) {
+            s.appendChild(el('rect', { x: ex(o.x) - 4, y: ez(o.z) - 4, width: 8, height: 8, fill: '#f59e0b', stroke: '#b45309' }));
+            s.appendChild(el('text', { x: ex(o.x), y: ez(o.z) - 8, 'text-anchor': 'middle', fill: '#92400e', 'font-size': 8.5, 'font-family': 'var(--mono)' }, o.id));
+          }
+        });
+      }
+    }
+
+    // 3. RENDER TEACHING FUNCTION & FURNITURE PLAN
+    function renderTeaching() {
+      const wrap = document.getElementById('svg-teach-plan');
+      wrap.innerHTML = '';
+      const isGroup = state.teachMode === 'group';
+      document.getElementById('teach-plan-title').textContent = isGroup
+        ? '教學機能與家具動線平面確認圖（3–5 人鼓手聚會討論展開模式）'
+        : '教學機能與家具動線平面確認圖（平常 1 人備課／日常教學模式）';
+
+      const { svg, px, py, scale } = createPlanCanvas(860, 550);
+
+      if (state.teachOverlay) {
+        const ovG = el('g');
+        drawAcousticGhostPlan(ovG, px, py, scale, false, 'all');
+        drawOutletsPlan(ovG, px, py);
+        drawAcReservedPlan(ovG, px, py, scale);
+        svg.appendChild(ovG);
+      }
+
+      // Sightline cone for occasional tripod filming
+      if (state.teachSightline) {
+        const camX = 2.00, camY = 2.35;
+        svg.appendChild(el('polygon', {
+          points: `${px(camX)},${py(camY)} ${px(5.45)},${py(0.85)} ${px(5.45)},${py(2.75)}`,
+          fill: 'rgba(44,74,94,0.08)', stroke: '#2c4a5e', 'stroke-width': 1.1, 'stroke-dasharray': '5 4'
+        }));
+        svg.appendChild(el('circle', { cx: px(camX), cy: py(camY), r: 5, fill: '#2c4a5e' }));
+        svg.appendChild(el('text', {
+          x: px(camX), y: py(camY) + 16, 'text-anchor': 'middle',
+          fill: '#2c4a5e', 'font-size': 9.5, 'font-weight': 600
+        }, '臨時腳架拍攝位'));
+      }
+
+      const fG = el('g');
+
+      // 1. Drum Rug (240 x 180 cm -> 1.80m deep along X, 2.40m wide along Y)
+      fG.appendChild(el('rect', {
+        x: px(3.70), y: py(0.60), width: 1.80 * scale, height: 2.40 * scale, rx: 4,
+        fill: '#f3efe9', stroke: '#a89a8a', 'stroke-width': 1.4, 'stroke-dasharray': '4 2'
+      }));
+      fG.appendChild(el('text', {
+        x: px(3.76), y: py(0.75), fill: '#7c6f62', 'font-size': 9.5, 'font-family': 'var(--mono)'
+      }, '鼓毯 240×180 cm'));
+
+      // Acoustic Drum Kit facing A2 (-X), drummer at x = 4.95, y = 1.80
+      // Bass drum 22"x16" (0.56m dia x 0.41m depth)
+      fG.appendChild(el('rect', {
+        x: px(4.18), y: py(1.52), width: 0.41 * scale, height: 0.56 * scale, rx: 3,
+        fill: '#d6c7b6', stroke: '#4a3d33', 'stroke-width': 1.6
+      }));
+      // Snare 14" (0.36m)
+      fG.appendChild(el('circle', {
+        cx: px(4.62), cy: py(2.05), r: 0.18 * scale, fill: '#ffffff', stroke: '#4a3d33', 'stroke-width': 1.5
+      }));
+      // Floor tom 16" (0.41m)
+      fG.appendChild(el('circle', {
+        cx: px(4.62), cy: py(1.30), r: 0.205 * scale, fill: '#e5dacd', stroke: '#4a3d33', 'stroke-width': 1.5
+      }));
+      // Rack tom 12" (0.31m)
+      fG.appendChild(el('circle', {
+        cx: px(4.42), cy: py(1.88), r: 0.155 * scale, fill: '#e5dacd', stroke: '#4a3d33', 'stroke-width': 1.4
+      }));
+      // Hi-hat 14" & Ride 20" & Crash 18"
+      fG.appendChild(el('circle', { cx: px(4.62), cy: py(2.42), r: 0.18 * scale, fill: 'rgba(217,175,85,0.28)', stroke: '#a16207', 'stroke-width': 1.2 }));
+      fG.appendChild(el('circle', { cx: px(4.28), cy: py(1.22), r: 0.254 * scale, fill: 'rgba(217,175,85,0.28)', stroke: '#a16207', 'stroke-width': 1.2 }));
+      fG.appendChild(el('circle', { cx: px(4.25), cy: py(2.38), r: 0.228 * scale, fill: 'rgba(217,175,85,0.28)', stroke: '#a16207', 'stroke-width': 1.2 }));
+      // Drum Throne
+      const throneX = isGroup ? 3.25 : 5.05;
+      const throneY = isGroup ? 1.85 : 1.80;
+      fG.appendChild(el('circle', {
+        cx: px(throneX), cy: py(throneY), r: 0.17 * scale,
+        fill: '#475569', stroke: '#1e242b', 'stroke-width': 1.5
+      }));
+      fG.appendChild(el('text', {
+        x: px(throneX), y: py(throneY) + 3, 'text-anchor': 'middle',
+        fill: '#ffffff', 'font-size': 8.5, 'font-weight': 700
+      }, isGroup ? '鼓椅(座6)' : '鼓椅'));
+
+      // 2. PA Monitors x2
+      for (const pm of [{ x: 3.55, y: 0.65, t: 'PA 左' }, { x: 3.55, y: 2.95, t: 'PA 右' }]) {
+        fG.appendChild(el('rect', {
+          x: px(pm.x - 0.18), y: py(pm.y - 0.18), width: 0.36 * scale, height: 0.36 * scale, rx: 3,
+          fill: '#334155', stroke: '#0f172a', 'stroke-width': 1.4
+        }));
+        fG.appendChild(el('text', {
+          x: px(pm.x), y: py(pm.y) + 3, 'text-anchor': 'middle',
+          fill: '#ffffff', 'font-size': 8.5, 'font-family': 'var(--mono)'
+        }, pm.t));
+      }
+
+      // 3. Open Instrument Rack (B2 rear beam recess x = 4.70 ~ 5.80, depth 0.40)
+      fG.appendChild(el('rect', {
+        x: px(4.70), y: py(W - 0.42), width: 1.10 * scale, height: 0.40 * scale, rx: 2,
+        fill: '#e6dccf', stroke: '#6b5b4d', 'stroke-width': 1.8
+      }));
+      fG.appendChild(el('text', {
+        x: px(5.25), y: py(W - 0.20), 'text-anchor': 'middle',
+        fill: '#4a3d33', 'font-size': 9.5, 'font-weight': 700
+      }, '開放式樂器收納架 110×40'));
+
+      // 4. Rolling Teacher Cart (50 x 35 cm)
+      const cartX = isGroup ? 1.85 : 4.65;
+      const cartY = isGroup ? 1.50 : 0.42;
+      fG.appendChild(el('rect', {
+        x: px(cartX - 0.25), y: py(cartY - 0.175), width: 0.50 * scale, height: 0.35 * scale, rx: 3,
+        fill: '#e0f2fe', stroke: '#0369a1', 'stroke-width': 1.6
+      }));
+      fG.appendChild(el('text', {
+        x: px(cartX), y: py(cartY) + 3, 'text-anchor': 'middle',
+        fill: '#0369a1', 'font-size': 8.5, 'font-weight': 700
+      }, isGroup ? '工作推車(茶几)' : '老師推車'));
+
+      // 5. Mobile Magnetic Whiteboard (90 x 120 cm -> footprint 0.90 x 0.45 m)
+      const wbX = isGroup ? 2.90 : 3.25;
+      const wbY = isGroup ? 2.85 : 2.15;
+      const wbRot = isGroup ? -25 : 75;
+      const wbG = el('g', { transform: `rotate(${wbRot} ${px(wbX)} ${py(wbY)})` });
+      wbG.appendChild(el('rect', {
+        x: px(wbX - 0.45), y: py(wbY - 0.14), width: 0.90 * scale, height: 0.28 * scale, rx: 2,
+        fill: '#e0f2fe', stroke: '#0369a1', 'stroke-width': 1.6
+      }));
+      wbG.appendChild(el('text', {
+        x: px(wbX), y: py(wbY) + 3, 'text-anchor': 'middle',
+        fill: '#0369a1', 'font-size': 8.5, 'font-weight': 700
+      }, '附輪白板 90cm'));
+      fG.appendChild(wbG);
+
+      // 6. Mobile Standing Mirror (55 x 165 cm, angled 18 deg facing drummer)
+      const mirX = 2.85, mirY = 0.85;
+      const mirG = el('g', { transform: `rotate(72 ${px(mirX)} ${py(mirY)})` });
+      mirG.appendChild(el('rect', {
+        x: px(mirX - 0.28), y: py(mirY - 0.08), width: 0.56 * scale, height: 0.16 * scale, rx: 2,
+        fill: '#e0f2fe', stroke: '#0284c7', 'stroke-width': 1.6
+      }));
+      fG.appendChild(mirG);
+      fG.appendChild(el('text', {
+        x: px(mirX) - 6, y: py(mirY) + 28, 'text-anchor': 'middle',
+        fill: '#0369a1', 'font-size': 9, 'font-weight': 700
+      }, '落地全身鏡(斜18°)'));
+
+      // 7. Flexible 1 <-> 5 Lounge Corner (Front B1 zone)
+      // Compact 2-seat sofa (155 x 82 cm) against B1 x = 0.78 ~ 2.33, y = 0.18 ~ 1.00
+      fG.appendChild(el('rect', {
+        x: px(0.78), y: py(0.18), width: 1.55 * scale, height: 0.82 * scale, rx: 6,
+        fill: '#f0ebe4', stroke: '#6b5b4d', 'stroke-width': 1.8
+      }));
+      fG.appendChild(el('text', {
+        x: px(1.555), y: py(0.62), 'text-anchor': 'middle',
+        fill: '#4a3d33', 'font-size': 10, 'font-weight': 700
+      }, '緊湊雙人沙發 155×82（座 1–2）'));
+
+      // Single lounge chair / ottoman (65 x 65 cm)
+      const chX = isGroup ? 0.95 : 1.05;
+      const chY = isGroup ? 1.85 : 1.65;
+      fG.appendChild(el('rect', {
+        x: px(chX - 0.325), y: py(chY - 0.325), width: 0.65 * scale, height: 0.65 * scale, rx: 8,
+        fill: '#f0ebe4', stroke: '#6b5b4d', 'stroke-width': 1.6
+      }));
+      fG.appendChild(el('text', {
+        x: px(chX), y: py(chY) + 3, 'text-anchor': 'middle',
+        fill: '#4a3d33', 'font-size': 9, 'font-weight': 700
+      }, isGroup ? '單人椅(座3)' : '單人椅／腳凳'));
+
+      // 2 Stackable Wood Stools (Ø 38 cm)
+      if (!isGroup) {
+        // Stacked beside sofa as side table
+        fG.appendChild(el('circle', {
+          cx: px(2.58), cy: py(0.55), r: 0.19 * scale,
+          fill: '#e6dccf', stroke: '#6b5b4d', 'stroke-width': 1.6
+        }));
+        fG.appendChild(el('circle', {
+          cx: px(2.58), cy: py(0.55), r: 0.12 * scale,
+          fill: 'none', stroke: '#6b5b4d', 'stroke-width': 1, 'stroke-dasharray': '2 2'
+        }));
+        fG.appendChild(el('text', {
+          x: px(2.58), y: py(0.55) + 26, 'text-anchor': 'middle',
+          fill: '#4a3d33', 'font-size': 8.5, 'font-weight': 700
+        }, '堆疊圓凳×2(邊桌)'));
+      } else {
+        // Expanded for 4th & 5th seats
+        for (const st of [{ x: 1.85, y: 2.35, t: '圓凳(座4)' }, { x: 2.65, y: 1.55, t: '圓凳(座5)' }]) {
+          fG.appendChild(el('circle', {
+            cx: px(st.x), cy: py(st.y), r: 0.19 * scale,
+            fill: '#e6dccf', stroke: '#6b5b4d', 'stroke-width': 1.6
+          }));
+          fG.appendChild(el('text', {
+            x: px(st.x), y: py(st.y) + 3, 'text-anchor': 'middle',
+            fill: '#4a3d33', 'font-size': 8.5, 'font-weight': 700
+          }, st.t));
+        }
+      }
+
+      // 8. Two Plug-in Warm Floor Lamps (no wall mount)
+      for (const lp of [
+        { x: 0.45, y: 0.60, t: '暖光立燈 1 (接 P1)' },
+        { x: 4.45, y: 3.25, t: '暖光立燈 2 (接 P6)' }
+      ]) {
+        fG.appendChild(el('circle', {
+          cx: px(lp.x), cy: py(lp.y), r: 10,
+          fill: '#fef3c7', stroke: '#b45309', 'stroke-width': 1.8
+        }));
+        fG.appendChild(el('circle', { cx: px(lp.x), cy: py(lp.y), r: 3.5, fill: '#b45309' }));
+        fG.appendChild(el('text', {
+          x: px(lp.x) + (lp.x < 1 ? 14 : -14), y: py(lp.y) + 3,
+          'text-anchor': lp.x < 1 ? 'start' : 'end',
+          fill: '#92400e', 'font-size': 9.5, 'font-weight': 700
+        }, lp.t));
+      }
+
+      svg.appendChild(fG);
+      wrap.appendChild(svg);
+    }
+
+    // Event wiring
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.tab = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.sheet').forEach((s) => s.classList.toggle('active', s.id === `sheet-${state.tab}`));
+      });
+    });
+
+    document.getElementById('chk-mep-acoustic').addEventListener('change', (e) => {
+      state.mepShowAcoustic = e.target.checked;
+      renderMEP();
+    });
+
+    document.querySelectorAll('[data-ac-phase]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.acPhase = btn.dataset.acPhase;
+        document.querySelectorAll('[data-ac-phase]').forEach((b) => b.classList.toggle('active', b === btn));
+        renderAcoustic();
+      });
+    });
+
+    document.querySelectorAll('[data-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.teachMode = btn.dataset.mode;
+        document.querySelectorAll('[data-mode]').forEach((b) => b.classList.toggle('active', b === btn));
+        renderTeaching();
+      });
+    });
+
+    document.getElementById('chk-teach-sightline').addEventListener('change', (e) => {
+      state.teachSightline = e.target.checked;
+      renderTeaching();
+    });
+
+    document.getElementById('chk-teach-overlay').addEventListener('change', (e) => {
+      state.teachOverlay = e.target.checked;
+      renderTeaching();
+    });
+
+    // Initial render
+    renderMEP();
+    renderAcoustic();
+    renderTeaching();
+  </script>
+</body>
+</html>
