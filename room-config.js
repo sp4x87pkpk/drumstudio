@@ -7,10 +7,10 @@
 
 export const STUDIO_SPEC = {
   "meta": {
-    "schemaVersion": "2.0.0",
-    "baselineCommit": "420ec65",
-    "updatedAt": "2026-12-15",
-    "designStage": "Stage 1 + Stage 2 Locked (Geometry 4 Modulor + M1 Milanese Architectural Poetics)",
+    "schemaVersion": "3.0.0",
+    "baselineCommit": "fdc719e",
+    "updatedAt": "2026-12-23",
+    "designStage": "NYC Teaching Studio (@jmudrums Palette) + Theoretical 10cm Phased Acoustics + Single-Circuit Track Lighting Locked",
     "coordinateSystem": {
       "units": "meters",
       "x": "0.00 (A2 entrance wall) -> 5.90 (A1 rear sealed wall)",
@@ -132,82 +132,83 @@ export const STUDIO_SPEC = {
   "lighting": {
     "standard": "EN 12464-1",
     "trackCount": 3,
+    "circuitCount": 1,
+    "colorTempK": 4000,
+    "finish": "霧面黑明裝軌道＋黑殼防眩燈具",
     "indirectLedStripRemoved": true,
     "trackZ": 2.86,
     "trackHalfWidthM": 0.016,
     "mainTracks": [
       {
         "id": "T1",
-        "name": "主左長軌（迴路一＋二）",
-        "y": 0.85,
+        "name": "主左長軌（單迴路一鍵全開，離吸音雲 23 cm 零切光）",
+        "y": 0.65,
         "xStart": 0.5,
         "xEnd": 4.55,
         "lengthM": 4.05,
         "nominalStopX": 4.5,
         "circuits": [
-          "C1",
-          "C2"
+          "C1"
         ]
       },
       {
         "id": "T2",
-        "name": "主右長軌（迴路一＋二）",
-        "y": 2.75,
+        "name": "主右長軌（單迴路一鍵全開，離吸音雲 23 cm 零切光）",
+        "y": 2.95,
         "xStart": 0.5,
         "xEnd": 4.55,
         "lengthM": 4.05,
         "nominalStopX": 4.5,
         "circuits": [
-          "C1",
-          "C2"
+          "C1"
         ]
       }
     ],
     "recessTrack": {
       "id": "T3",
-      "name": "A1 梁後凹槽短軌（迴路三）",
+      "name": "A1 梁後凹槽短軌（單迴路，2 盞斜照鼓手與老師機櫃）",
       "x": 5.2,
       "yStart": 0.6,
       "yEnd": 3.0,
       "lengthM": 2.4,
       "spotYs": [
         1.1,
-        2.5
+        2.65
       ],
       "circuits": [
-        "C3"
+        "C1"
       ]
     },
     "circuits": {
       "C1": {
-        "name": "迴路一：主軌防眩線條燈",
+        "name": "單迴路主照明（4000K，UGR ≤ 19，Ra ≥ 90，約 214 W）",
         "fixtureLengthM": 1.0,
         "centersX": [
           1.3,
           3.2
         ],
         "centersY": [
-          0.85,
-          2.75
+          0.65,
+          2.95
         ]
       },
       "C2": {
-        "name": "迴路二：主軌 COB 重點射燈",
+        "name": "主軌 COB 重點射燈（併入單迴路，36° 交叉投射）",
         "centersX": [
           2.25,
           4.25
         ],
         "centersY": [
-          0.85,
-          2.75
+          0.65,
+          2.95
         ]
       },
       "C3": {
-        "name": "迴路三：梁後凹槽輪廓／洗牆射燈",
+        "name": "A1 梁後短軌射燈（併入單迴路，避讓冷氣）",
         "x": 5.2,
         "centersY": [
           1.1,
-          2.5
+          2.65
         ]
       }
     }
@@ -221,8 +222,8 @@ export const STUDIO_SPEC = {
         "x": 0.2,
         "y": 3.6,
         "z": 1.2,
-        "label": "新設三迴路燈光開關",
-        "detail": "B2 牆，距 A2 入口牆 20 cm，離地 120 cm",
+        "label": "單迴路傳統主開關",
+        "detail": "B2 牆，距 A2 入口牆 20 cm，離地 120 cm（一鍵全開 T1+T2+T3）",
         "isLegacy": false
       },
       {
@@ -258,87 +259,74 @@ export const STUDIO_SPEC = {
         "z": 0.35,
         "voltage": "110V",
         "gangs": "雙孔接地",
-        "label": "P1 前區",
-        "usage": "前區樂器與器材（避開 A2-B1 45° 跨角板）",
+        "label": "P1 前段休息角",
+        "usage": "前段暖光落地立燈與沙發左側備課充電（避開 A2-B1 45° 跨角板 42.4 cm）",
         "posText": "A2 牆，距 B1 60 cm，離地 35 cm",
         "isExisting": false
       },
       {
         "id": "P2",
         "wall": "B1",
-        "x": 1.4,
+        "x": 2.44,
         "y": 0.0,
         "z": 0.35,
         "voltage": "110V",
-        "gangs": "四孔雙聯接地",
-        "label": "P2 剪輯桌區",
-        "usage": "電腦、錄音介面、監聽喇叭",
-        "posText": "B1 牆，距 A2 140 cm，離地 35 cm",
+        "gangs": "雙孔接地",
+        "label": "P2 左中空檔",
+        "usage": "沙發右扶手與 IKEA BROR 高櫃之間淨空處（RÅSKOG 手推車旁、備課筆電）",
+        "posText": "B1 牆，距 A2 244 cm，離地 35 cm",
         "isExisting": false
       },
       {
         "id": "P3",
         "wall": "B1",
-        "x": 2.8,
-        "y": 0.0,
-        "z": 0.35,
-        "voltage": "110V",
-        "gangs": "雙孔接地",
-        "label": "P3 左中區",
-        "usage": "音箱與立燈",
-        "posText": "B1 牆，距 A2 280 cm，離地 35 cm",
-        "isExisting": false
-      },
-      {
-        "id": "P4",
-        "wall": "B1",
         "x": 4.6,
         "y": 0.0,
         "z": 0.35,
         "voltage": "110V",
-        "gangs": "四孔雙聯接地",
-        "label": "P4 後區鼓組",
-        "usage": "錄音器材、電鼓、監聽、燈具",
+        "gangs": "雙孔接地",
+        "label": "P3 後左區（搭寬間距排插）",
+        "usage": "後段暖光立燈、除濕機、未來左 PA 監聽（外接寬間距防突波排插）",
         "posText": "B1 牆，距 A2 460 cm，離地 35 cm",
         "isExisting": false
       },
       {
-        "id": "P5",
+        "id": "P4",
         "wall": "B2",
         "x": 2.7,
         "y": 3.6,
         "z": 0.35,
         "voltage": "110V",
         "gangs": "雙孔接地",
-        "label": "P5 右中區",
-        "usage": "沙發區與吉他音箱",
+        "label": "P4 右中走廊備用",
+        "usage": "B2 中段淨空走廊備用（音箱、電扇、吸塵器或臨時燈具）",
         "posText": "B2 牆，距 A2 270 cm，離地 35 cm",
         "isExisting": false
       },
       {
-        "id": "P6",
+        "id": "P5",
         "wall": "B2",
-        "x": 4.5,
+        "x": 4.55,
         "y": 3.6,
         "z": 0.35,
         "voltage": "110V",
         "gangs": "雙孔接地",
-        "label": "P6 後右區",
-        "usage": "PA 監聽、除濕機",
-        "posText": "B2 牆，距 A2 450 cm，離地 35 cm",
+        "label": "P5 後右機櫃區（搭寬間距排插）",
+        "usage": "老師固定音訊機櫃（混音器、筆電、耳機分接器）、未來右 PA 監聽（外接寬間距防突波排插）",
+        "posText": "B2 牆，距 A2 455 cm，離地 35 cm",
         "isExisting": false
       }
     ]
   },
   "ceilingAcoustic": {
-    "cloudDrop": 0.18,
-    "cloudThickness": 0.05,
+    "cloudDrop": 0.1,
+    "cloudThickness": 0.1,
     "cloudLenX": 1.2,
     "cloudLenY": 0.6,
-    "cloudCenterZ": 2.695,
-    "cloudBottomZ": 2.67,
-    "cloudFabric": "FB-04 淺米白",
-    "cloudColor": "#CECAC1",
+    "cloudCenterZ": 2.75,
+    "cloudBottomZ": 2.7,
+    "cloudFabric": "米灰（@jmudrums 低對比中性）",
+    "cloudColor": "#DAD5CC",
     "clouds": [
       {
         "id": "C1",
@@ -380,8 +368,9 @@ export const STUDIO_SPEC = {
       "segmentsPerSide": 3,
       "panelCount": 9,
       "thickness": 0.05,
-      "fabric": "冷霧藍灰",
-      "color": "#8FA5AF",
+      "airGap": 0.0,
+      "fabric": "霧藍灰（融入 N206-6 橫梁）",
+      "color": "#7F98A4",
       "wrappedXStart": 4.565,
       "wrappedXEnd": 4.93,
       "wrappedBottomZ": 2.505
@@ -393,8 +382,8 @@ export const STUDIO_SPEC = {
       "panelLength": 1.18,
       "panelThickness": 0.1,
       "angleDeg": 45,
-      "fabric": "FB-03 花紗暖炭灰",
-      "color": "#83817C",
+      "fabric": "深炭灰",
+      "color": "#41464E",
       "panels": [
         {
           "id": "S1",
@@ -419,13 +408,27 @@ export const STUDIO_SPEC = {
   },
   "wallAcoustic": {
     "geometryScheme": "modulor",
-    "geometryName": "幾何 4：柯比意《模矩》切分節奏與水泥休止符",
-    "paletteScheme": "m1-milan",
-    "paletteName": "M1 經典米蘭（Studiopepe）× 泰特 1960",
-    "standardGap": 0.075,
+    "geometryName": "幾何 4：柯比意《模矩》不規則封板切分（隱藏門窗封板）",
+    "paletteScheme": "jmudrums-nyc",
+    "paletteName": "@jmudrums 紐約教學鼓房低對比中性灰階",
+    "standardGap": 0.05,
     "customGap": 0.05,
-    "thickness": 0.05,
+    "thickness": 0.1,
     "totalPanelsAllZones": 46,
+    "phasedInstallation": {
+      "stage1CorePanels": 38,
+      "stage1Zones": [
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "stage2SidePanels": 8,
+      "stage2Zones": [
+        "A"
+      ],
+      "stage3Note": "第一階段 38 片完工進鼓實測後，再分批（4+4）補掛 A 區側牆標準板（B1 BROR 高櫃處可省 1 片）；59 Hz 單點駐波待日後實測再決定是否追加調諧陷阱。"
+    },
     "standardPanelCountTotal": 14,
     "standardWallPanelCount": 8,
     "standardCloudPanelCount": 6,
@@ -796,14 +799,40 @@ export const STUDIO_SPEC = {
     "recommendedOrderPcs": "101–104 片"
   },
   "furnitureAndRug": {
-    "style": "米蘭建築詩學（Studiopepe）",
-    "ikeaDirection": {
-      "b2Sofa": "LANDSKRONA 金棕色皮革小雙人沙發（金屬腳）",
-      "b2Table": "STOCKHOLM 2025 玻璃原木圓茶几",
-      "b1Desk": "MITTZON 淺橡木白框剪輯工作桌",
-      "a1Cabinet": "EKET 模組收納櫃（白＋鼠尾草灰綠）"
+    "style": "@jmudrums 紐約實際教學鼓房風格",
+    "drumZone": {
+      "centerY": 1.8,
+      "rugSizeCm": [
+        240,
+        180
+      ],
+      "rugStyle": "復古酒紅／靛藍／米金波斯花紋大地毯",
+      "monitoringCurrent": "雙人耳機監聽（機櫃 4 軌耳機分接器 ＋ 大鼓上緣夾式麥克風 XLR 進混音器）",
+      "futurePASymmetricCoords": [
+        [
+          3.55,
+          0.9
+        ],
+        [
+          3.55,
+          2.7
+        ]
+      ],
+      "spareCymbalsZone": "A1 右後方（y = 2.40–3.45 m，10 片 14–21 吋靠牆立放，完全避開冷氣 y = 1.34–2.26 m 正下方）"
     },
-    "drumRugStatus": "deferred"
+    "teachingAndStorage": {
+      "fixedAudioConsole": "B2 後段薄型固定音訊機櫃（56×35×88 cm，x=5.18, y=3.40；混音器＋筆電＋手機＋耳機分接器＋鼓鎖工具盒）",
+      "b1HighRack": "IKEA BROR 重型層架組（85×55×190 cm，B1 x=2.74–3.59 m；6 顆小鼓分 3 層 ＋ 底層 22\"–14\" 鼓皮與盒裝耳機 ＋ 頂層 10 打鼓棒與 5 個 12\" 打點板盒）",
+      "b1LowRack": "IKEA BROR 同系列矮櫃（85×40×76 cm，B1 x=3.64–4.49 m，低於上方吸音板下緣 85 cm；36–40 本國外大開本軟皮教材左右平放兩疊 ＋ 12\" 教學打點板）",
+      "rollingCart": "IKEA RÅSKOG 三層手推車（45×35×78 cm，內籃 38×28 cm，x=2.52, y=0.52；放教材、6\" 小打點板、鼓鎖、調音器）",
+      "whiteboard": "台灣標準 3×4 尺橫式附輪磁吸白板（120×90 cm，x=2.68, y=1.75，不擋 B2 90 cm 走廊）"
+    },
+    "flexibleLounge1To5": {
+      "sofa": "緊湊型雙人沙發（155×82×76 cm，B1 x=0.70–2.25 m，椅背低於 85 cm）",
+      "accentChair": "焦糖橘單人沙發椅（68×68 cm，A2 左前 x=0.72, y=1.75，斜向圍成 L 形）",
+      "stools": "可堆疊實木圓凳 ×2（IKEA KYRRE 風格，平常疊放當邊桌、聚會展開成 3–5 人座）",
+      "floorLamps": "免裝牆插電暖光落地立燈 ×2（2700–3000K，分別接 P1 與 P3）"
+    }
   }
 };
 

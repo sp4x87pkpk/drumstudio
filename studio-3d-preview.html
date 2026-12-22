@@ -1,0 +1,1595 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>鼓房 3D 空間擺設初步預覽（5.90 × 3.60 × 2.90 m）</title>
+  <style>
+    :root {
+      --bg: #eef1f4;
+      --panel: rgba(255, 255, 255, 0.94);
+      --ink: #1e242b;
+      --muted: #5a6572;
+      --line: #d6dce3;
+      --accent: #2c4a5e;
+      --sans: "Noto Sans TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      --mono: "JetBrains Mono", Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #viewport {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    .top-bar {
+      position: fixed;
+      top: max(10px, env(safe-area-inset-top));
+      left: 10px;
+      right: 10px;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .title-pill {
+      pointer-events: auto;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 12px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+      backdrop-filter: blur(8px);
+      max-width: 72%;
+    }
+
+    .title-pill h1 {
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .title-pill .sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .toggle-drawer-btn {
+      pointer-events: auto;
+      appearance: none;
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 13px;
+      font-size: 12.5px;
+      font-weight: 600;
+      font-family: var(--sans);
+      cursor: pointer;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.14);
+      white-space: nowrap;
+    }
+
+    .cam-strip {
+      position: fixed;
+      bottom: max(10px, env(safe-area-inset-bottom));
+      left: 10px;
+      right: 10px;
+      z-index: 10;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .cam-strip::-webkit-scrollbar { display: none; }
+
+    .cam-btn {
+      flex: 0 0 auto;
+      appearance: none;
+      background: var(--panel);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: var(--sans);
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+      backdrop-filter: blur(8px);
+    }
+
+    .cam-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .drawer {
+      position: fixed;
+      top: calc(max(10px, env(safe-area-inset-top)) + 56px);
+      right: 10px;
+      width: min(330px, calc(100vw - 20px));
+      max-height: calc(100vh - 130px);
+      overflow-y: auto;
+      z-index: 12;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px 14px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+      backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .drawer.hidden {
+      display: none;
+    }
+
+    .sec-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.03em;
+      margin-bottom: 6px;
+    }
+
+    .btn-col {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .opt-btn {
+      appearance: none;
+      text-align: left;
+      background: #f8f9fb;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: var(--sans);
+      cursor: pointer;
+      line-height: 1.35;
+    }
+
+    .opt-btn .desc {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 400;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .opt-btn.active {
+      background: #e9f0f4;
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .opt-btn.active .desc {
+      color: #35586f;
+    }
+
+    .chk-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      padding: 4px 0;
+      cursor: pointer;
+    }
+
+    .chk-row input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+    }
+
+    .info-box {
+      font-size: 11.5px;
+      color: var(--muted);
+      background: #f6f8fa;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 8px 10px;
+      line-height: 1.5;
+    }
+
+    .info-box strong { color: var(--ink); }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="viewport"></canvas>
+
+  <div class="top-bar">
+    <div class="title-pill">
+      <h1>鼓房 3D 預覽 — @jmudrums 配色移植版</h1>
+      <div class="sub" id="status-line">既有莫蘭迪藍天花＋百合白牆 × 暖木／波斯地毯／橘色亮點椅</div>
+    </div>
+    <button type="button" class="toggle-drawer-btn" id="btn-drawer">擺位切換</button>
+  </div>
+
+  <aside class="drawer" id="drawer">
+    <div>
+      <div class="sec-title">IKEA BROR 層架（85×55×190 cm）位置比較</div>
+      <div class="btn-col">
+        <button type="button" class="opt-btn active" data-rack="b1mid">
+          位置 1（推薦）：B1 左牆中後段（x = 2.82–3.67 m）
+          <span class="desc">進門斜前方完整展示牆，深 55 cm 可直立收 22" 鼓皮盒，且 B2 動線 100% 暢通</span>
+        </button>
+        <button type="button" class="opt-btn" data-rack="corner">
+          位置 2：B2 梁後角落（x = 4.85–5.70 m）
+          <span class="desc">位於老師身後角落，但會與 B2 固定音訊機櫃較擠</span>
+        </button>
+      </div>
+    </div>
+
+    <div>
+      <div class="sec-title">空間使用情境（1↔5 人彈性休息角）</div>
+      <div class="btn-row">
+        <button type="button" class="opt-btn active" data-mode="solo">平常 1 人備課<br/><span class="desc">圓凳堆疊當邊桌</span></button>
+        <button type="button" class="opt-btn" data-mode="group">3–5 人鼓手討論<br/><span class="desc">展開圍坐＋推車</span></button>
+      </div>
+    </div>
+
+    <div>
+      <div class="sec-title">燈光實測開關（對照 EN 12464-1 實算光束角）</div>
+      <label class="chk-row">
+        <span>天花三條軌道燈（4000K · 214W 單迴路）</span>
+        <input type="checkbox" id="chk-track-light" checked />
+      </label>
+      <label class="chk-row">
+        <span>地面暖光立燈 ×2（2700–3000K 補充光）</span>
+        <input type="checkbox" id="chk-floor-lamp" />
+      </label>
+      <label class="chk-row">
+        <span>顯示光束範圍輔助線（檢核零切光）</span>
+        <input type="checkbox" id="chk-beam-cones" />
+      </label>
+    </div>
+
+    <div>
+      <div class="sec-title">顯示圖層</div>
+      <label class="chk-row">
+        <span>顯示 110V 插座與開關點位（5 組）</span>
+        <input type="checkbox" id="chk-outlets" checked />
+      </label>
+      <label class="chk-row">
+        <span>顯示未來預留 PA 喇叭與喇叭線</span>
+        <input type="checkbox" id="chk-pa" />
+      </label>
+      <label class="chk-row">
+        <span>第二階段側牆吸音板（8 片）</span>
+        <input type="checkbox" id="chk-stage2" checked />
+      </label>
+      <label class="chk-row">
+        <span>自動隱藏擋視線外牆（方便鳥瞰）</span>
+        <input type="checkbox" id="chk-autohide" checked />
+      </label>
+    </div>
+
+    <div class="info-box" id="rack-note">
+      <strong>目前位置 1（B1 左牆中後段 x=2.85–3.95 m）</strong>：從入口門進來整條 B2 走廊直通鼓手左側（Hi-Hat 側）老師教學位、譜架／白板與推車，全程零障礙；進門斜前方正好正對 B1 開放式小鼓展示架。
+    </div>
+  </aside>
+
+  <div class="cam-strip">
+    <button type="button" class="cam-btn active" data-cam="entry">入口進門視角</button>
+    <button type="button" class="cam-btn" data-cam="teacher">B2 老師教學位視角</button>
+    <button type="button" class="cam-btn" data-cam="drummer">學生鼓手視角</button>
+    <button type="button" class="cam-btn" data-cam="rack">展示架特寫</button>
+    <button type="button" class="cam-btn" data-cam="lounge">前段休息角</button>
+    <button type="button" class="cam-btn" data-cam="iso">鳥瞰全景</button>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { STUDIO_SPEC } from './room-config.js';
+
+    const L = STUDIO_SPEC.studio.L; // 5.90
+    const W = STUDIO_SPEC.studio.W; // 3.60
+    const H = STUDIO_SPEC.studio.H; // 2.90
+
+    // Coordinate conversion: room (x, y, z) -> Three.js (X, Y=up, Z)
+    // X: x - L/2, Y: z, Z: y - W/2
+    const to3D = (rx, ry, rz) => new THREE.Vector3(rx - L / 2, rz, ry - W / 2);
+
+    const canvas = document.getElementById('viewport');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#e8ecf0');
+
+    const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.05, 60);
+    const controls = new OrbitControls(camera, canvas);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.maxDistance = 14;
+    controls.minDistance = 0.6;
+    controls.maxPolarAngle = Math.PI * 0.495;
+
+    // Realistic Lighting strictly calibrated to EN 12464-1 report (214W total = 60% linear / 25% COB / 15% T3)
+    // Updated track positions: T1 at y = 0.65 m, T2 at y = 2.95 m (23 cm clear of ceiling clouds y = 0.88..2.72 m)
+    const MAIN_TRACK_YS = [0.65, 2.95];
+    const hemiLight = new THREE.HemisphereLight(0xf6f8fb, 0xc9c2b8, 0.55);
+    scene.add(hemiLight);
+
+    const trackLights = [];
+    const beamConeGroup = new THREE.Group();
+    beamConeGroup.visible = false;
+    scene.add(beamConeGroup);
+
+    function addOpticalFixtureLight(fromX, fromY, fromZ, toX, toY, toZ, intensity, halfAngleRad, penumbra, cast = false) {
+      const sp = new THREE.SpotLight(0xfff9f0, intensity, 11, halfAngleRad, penumbra, 1.8);
+      sp.position.copy(to3D(fromX, fromY, fromZ));
+      sp.target.position.copy(to3D(toX, toY, toZ));
+      if (cast) {
+        sp.castShadow = true;
+        sp.shadow.mapSize.set(1024, 1024);
+        sp.shadow.bias = -0.0005;
+      }
+      scene.add(sp);
+      scene.add(sp.target);
+      trackLights.push({ light: sp, baseIntensity: intensity });
+
+      // Optional translucent cone helper to inspect beam clearance vs ceiling clouds
+      const p0 = to3D(fromX, fromY, fromZ);
+      const p1 = to3D(toX, toY, toZ);
+      const dist = p0.distanceTo(p1);
+      const radius = Math.tan(halfAngleRad) * dist;
+      const coneGeo = new THREE.ConeGeometry(radius, dist, 24, 1, true);
+      coneGeo.translate(0, -dist / 2, 0);
+      coneGeo.rotateX(-Math.PI / 2);
+      const coneMat = new THREE.MeshBasicMaterial({
+        color: '#f59e0b', transparent: true, opacity: 0.08, side: THREE.DoubleSide, depthWrite: false, wireframe: false
+      });
+      const cone = new THREE.Mesh(coneGeo, coneMat);
+      cone.position.copy(p0);
+      cone.lookAt(p1);
+      beamConeGroup.add(cone);
+
+      return sp;
+    }
+
+    // 1. 60% Anti-glare Linear Track Lights (4 x 1m = 128.5W, UGR<=19 deep-louver -> real cut-off beam ~65° = 32.5° half-angle)
+    // At 65cm from wall, 32.5° half-angle grazes wall gently only below z ≈ 1.78m (no harsh upper-wall spotlight scallop)
+    const linHalf = 32.5 * Math.PI / 180;
+    for (const ty of MAIN_TRACK_YS) {
+      addOpticalFixtureLight(1.05, ty, 2.81, 1.05, ty, 0.0, 18, linHalf, 0.90, false);
+      addOpticalFixtureLight(1.55, ty, 2.81, 1.55, ty, 0.0, 18, linHalf, 0.90, false);
+      addOpticalFixtureLight(2.95, ty, 2.81, 2.95, ty, 0.0, 18, linHalf, 0.90, ty === 0.65);
+      addOpticalFixtureLight(3.45, ty, 2.81, 3.45, ty, 0.0, 18, linHalf, 0.90, false);
+    }
+
+    // 2. 25% COB Focus Spotlights on T1/T2 (4 spots) + 15% T3 Recess Spots (2 spots)
+    // Define exact fixture-to-target specs so BOTH the 3D SpotLight AND the physical tilted lamp housing aim identically!
+    const COB_SPOTS_SPEC = [
+      // T1 / T2 mid spots (x = 2.25)
+      { from: [2.25, 0.65, 2.79], to: [2.65, 1.80, 0.75], int: 22, deg: 18, pen: 0.55, cast: false },
+      { from: [2.25, 2.95, 2.79], to: [2.95, 1.35, 0.85], int: 22, deg: 18, pen: 0.55, cast: false },
+      // T1 / T2 rear spots (x = 4.25) 45° cross-aimed onto drum kit
+      { from: [4.25, 0.65, 2.79], to: [4.60, 1.95, 0.75], int: 26, deg: 20, pen: 0.60, cast: true },
+      { from: [4.25, 2.95, 2.79], to: [4.60, 1.65, 0.75], int: 26, deg: 20, pen: 0.60, cast: false },
+      // T3 recess track spots (x = 5.20, y = 1.10 / 2.65) tilted cleanly toward drummer seat & teacher audio console
+      { from: [5.20, 1.10, 2.79], to: [4.95, 1.75, 0.65], int: 24, deg: 28, pen: 0.85, cast: false },
+      { from: [5.20, 2.65, 2.79], to: [5.12, 3.22, 0.88], int: 26, deg: 28, pen: 0.85, cast: false }
+    ];
+    for (const s of COB_SPOTS_SPEC) {
+      addOpticalFixtureLight(s.from[0], s.from[1], s.from[2], s.to[0], s.to[1], s.to[2], s.int, s.deg * Math.PI / 180, s.pen, s.cast);
+    }
+
+    // 4. Two Plug-in Warm Floor Lamps (2700-3000K, independently toggled)
+    const lampLight1 = new THREE.PointLight(0xffb45c, 0, 6.0, 1.5);
+    lampLight1.position.copy(to3D(0.48, 0.58, 1.55));
+    scene.add(lampLight1);
+
+    const lampLight2 = new THREE.PointLight(0xffb45c, 0, 6.0, 1.5);
+    lampLight2.position.copy(to3D(4.72, 0.36, 1.55));
+    scene.add(lampLight2);
+
+    // Procedural light wood floor texture (neutral placeholder)
+    function makeWoodFloorTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#d4c5aa';
+      ctx.fillRect(0, 0, 512, 512);
+      const planks = 8;
+      const ph = 512 / planks;
+      for (let i = 0; i < planks; i++) {
+        const shade = (i % 3 === 0) ? '#cbbba0' : (i % 2 === 0 ? '#d8cab0' : '#d0c0a4');
+        ctx.fillStyle = shade;
+        ctx.fillRect(0, i * ph, 512, ph - 1.5);
+        ctx.strokeStyle = 'rgba(90,72,50,0.16)';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(0, i * ph, 512, ph);
+        // subtle grain
+        ctx.strokeStyle = 'rgba(120,96,68,0.08)';
+        for (let g = 0; g < 5; g++) {
+          ctx.beginPath();
+          ctx.moveTo(0, i * ph + (g + 0.5) * (ph / 5));
+          ctx.lineTo(512, i * ph + (g + 0.5) * (ph / 5));
+          ctx.stroke();
+        }
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(4, 3);
+      return tex;
+    }
+
+    // Procedural Persian-style patterned drum rug texture (@jmudrums signature visual anchor)
+    function makePersianRugTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#7c292f'; // vintage burgundy base
+      ctx.fillRect(0, 0, 512, 512);
+      // Outer cream & navy borders
+      ctx.strokeStyle = '#dfd2b8'; ctx.lineWidth = 22;
+      ctx.strokeRect(22, 22, 468, 468);
+      ctx.strokeStyle = '#243a54'; ctx.lineWidth = 10;
+      ctx.strokeRect(46, 46, 420, 420);
+      ctx.strokeStyle = '#c99b49'; ctx.lineWidth = 4;
+      ctx.strokeRect(62, 62, 388, 388);
+      // Geometric motif grid
+      const cols = ['#c99b49', '#dfd2b8', '#243a54', '#9e3c38'];
+      for (let gx = 0; gx < 6; gx++) {
+        for (let gy = 0; gy < 6; gy++) {
+          const cx = 106 + gx * 60;
+          const cy = 106 + gy * 60;
+          ctx.fillStyle = cols[(gx + gy) % cols.length];
+          ctx.beginPath();
+          ctx.moveTo(cx, cy - 14); ctx.lineTo(cx + 14, cy);
+          ctx.lineTo(cx, cy + 14); ctx.lineTo(cx - 14, cy);
+          ctx.closePath(); ctx.fill();
+        }
+      }
+      // Center medallion
+      ctx.fillStyle = '#243a54';
+      ctx.beginPath();
+      ctx.moveTo(256, 166); ctx.lineTo(346, 256);
+      ctx.lineTo(256, 346); ctx.lineTo(166, 256);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#dfd2b8'; ctx.lineWidth = 5; ctx.stroke();
+      ctx.fillStyle = '#c99b49';
+      ctx.beginPath();
+      ctx.arc(256, 256, 34, 0, Math.PI * 2); ctx.fill();
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    // Materials (transplanted @jmudrums palette onto finished Morandi blue ceiling + Lily white walls)
+    const matWall = new THREE.MeshStandardMaterial({ color: '#F3EEE1', roughness: 0.9 });
+    const matCeil = new THREE.MeshStandardMaterial({ color: '#7896A3', roughness: 0.88 });
+    const matFloor = new THREE.MeshStandardMaterial({ map: makeWoodFloorTexture(), roughness: 0.68 });
+    const matBlackMetal = new THREE.MeshStandardMaterial({ color: '#1b1f24', roughness: 0.42, metalness: 0.55 });
+    const matChrome = new THREE.MeshStandardMaterial({ color: '#dde3eb', roughness: 0.18, metalness: 0.88 });
+    const matBrass = new THREE.MeshStandardMaterial({ color: '#d8ab4b', roughness: 0.24, metalness: 0.82 });
+    const matWoodDark = new THREE.MeshStandardMaterial({ color: '#6b4a30', roughness: 0.62 });
+    const matWoodWarm = new THREE.MeshStandardMaterial({ color: '#b48252', roughness: 0.58 });
+    const matDrumShell = new THREE.MeshStandardMaterial({ color: '#b8622a', roughness: 0.28, metalness: 0.15 }); // vintage amber maple
+    const matDrumHead = new THREE.MeshStandardMaterial({ color: '#f6f2e8', roughness: 0.72 });
+    const matFabricSofa = new THREE.MeshStandardMaterial({ color: '#4c4945', roughness: 0.92 }); // warm charcoal sofa
+    const matFabricChair = new THREE.MeshStandardMaterial({ color: '#d16a34', roughness: 0.88 }); // @jmudrums signature orange accent chair
+    const matPanelLight = new THREE.MeshStandardMaterial({ color: '#dad5cc', roughness: 0.95 });
+    const matPanelMid = new THREE.MeshStandardMaterial({ color: '#8d8983', roughness: 0.95 });
+    const matPanelDark = new THREE.MeshStandardMaterial({ color: '#3f444c', roughness: 0.95 });
+    const matPanelBeam = new THREE.MeshStandardMaterial({ color: '#7f98a4', roughness: 0.92 });
+    const matPanelS2Dark = new THREE.MeshStandardMaterial({ color: '#474c54', roughness: 0.95 });
+    const matPanelS2Light = new THREE.MeshStandardMaterial({ color: '#d7d2c9', roughness: 0.95 });
+    const matTrap = new THREE.MeshStandardMaterial({ color: '#41464e', roughness: 0.95 });
+    const matWhiteboard = new THREE.MeshStandardMaterial({ color: '#f8fafc', roughness: 0.25 });
+    const matMirror = new THREE.MeshStandardMaterial({ color: '#dbe7f0', roughness: 0.08, metalness: 0.88 });
+    const matLampShade = new THREE.MeshStandardMaterial({ color: '#fff3d6', emissive: '#ffbe66', emissiveIntensity: 0.45, roughness: 0.8 });
+    const matPlant = new THREE.MeshStandardMaterial({ color: '#3b6447', roughness: 0.85 });
+    const matPot = new THREE.MeshStandardMaterial({ color: '#b56e4d', roughness: 0.8 });
+    const matPoster1 = new THREE.MeshStandardMaterial({ color: '#243547', roughness: 0.75 });
+    const matPoster2 = new THREE.MeshStandardMaterial({ color: '#c8a97e', roughness: 0.75 });
+    const matSignGlow = new THREE.MeshStandardMaterial({ color: '#e0f2fe', emissive: '#58b4e3', emissiveIntensity: 0.65, roughness: 0.35 });
+
+    function addBox(parent, rx, ry, rz, sx, sy, sz, mat, cast = true, receive = true) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sz, sy), mat);
+      m.position.copy(to3D(rx, ry, rz));
+      m.castShadow = cast;
+      m.receiveShadow = receive;
+      parent.add(m);
+      return m;
+    }
+
+    // 1. ARCHITECTURAL SHELL
+    const shell = new THREE.Group();
+    scene.add(shell);
+
+    // Floor
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(L, W), matFloor);
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    shell.add(floor);
+
+    // Wall groups for auto-hide
+    const wallGroups = {
+      A1: new THREE.Group(),
+      A2: new THREE.Group(),
+      B1: new THREE.Group(),
+      B2: new THREE.Group(),
+      CEIL: new THREE.Group()
+    };
+    Object.values(wallGroups).forEach((g) => shell.add(g));
+
+    const wt = 0.08;
+    // A1 rear wall (x = L)
+    addBox(wallGroups.A1, L + wt / 2, W / 2, H / 2, wt, W + wt * 2, H, matWall, false, true);
+    // A2 entrance wall (x = 0) with door cutout (y = 2.70..3.60, z = 0..2.065)
+    addBox(wallGroups.A2, -wt / 2, 1.35, H / 2, wt, 2.70, H, matWall, false, true);
+    addBox(wallGroups.A2, -wt / 2, 3.15, (2.065 + H) / 2, wt, 0.90, H - 2.065, matWall, false, true);
+    // Entrance door frame & closed/ajar outward leaf
+    addBox(wallGroups.A2, -0.02, 2.72, 1.03, 0.06, 0.05, 2.065, matBlackMetal, false, false);
+    addBox(wallGroups.A2, -0.02, 3.58, 1.03, 0.06, 0.05, 2.065, matBlackMetal, false, false);
+    addBox(wallGroups.A2, -0.02, 3.15, 2.065, 0.06, 0.90, 0.05, matBlackMetal, false, false);
+    const doorPivot = new THREE.Group();
+    doorPivot.position.copy(to3D(0, 3.58, 0));
+    const doorLeaf = new THREE.Mesh(new THREE.BoxGeometry(0.04, 2.04, 0.86), matWoodDark);
+    doorLeaf.position.set(-0.02, 1.02, -0.43);
+    doorPivot.add(doorLeaf);
+    doorPivot.rotation.y = 0.45; // slightly open outward
+    wallGroups.A2.add(doorPivot);
+
+    // B1 left wall (y = 0) & B2 right wall (y = W)
+    addBox(wallGroups.B1, L / 2, -wt / 2, H / 2, L, wt, H, matWall, false, true);
+    addBox(wallGroups.B2, L / 2, W + wt / 2, H / 2, L, wt, H, matWall, false, true);
+
+    // Ceiling & beams (Morandi blue N206-6)
+    addBox(wallGroups.CEIL, L / 2, W / 2, H + 0.04, L + wt * 2, W + wt * 2, 0.08, matCeil, false, false);
+    const bm1 = STUDIO_SPEC.studio.beamA1;
+    addBox(wallGroups.CEIL, bm1.xCenter, W / 2, H - bm1.depth / 2, bm1.width, W, bm1.depth, matCeil, true, true);
+    const bm2 = STUDIO_SPEC.studio.beamA2;
+    addBox(wallGroups.CEIL, bm2.width / 2, W / 2, H - bm2.depth / 2, bm2.width, W, bm2.depth, matCeil, true, true);
+
+    // 2. AC UNIT (SAMPO AM-NF50DC on A1)
+    const ac = STUDIO_SPEC.ac;
+    const matAC = new THREE.MeshStandardMaterial({ color: '#f8fafc', roughness: 0.35 });
+    addBox(wallGroups.A1, L - ac.depth / 2, ac.centerY, (ac.zTop + ac.zBottom) / 2, ac.depth, ac.width, ac.height, matAC);
+    addBox(wallGroups.A1, L - ac.depth - 0.004, ac.centerY, ac.zBottom + 0.055, 0.008, ac.width - 0.08, 0.04, matBlackMetal, false, false);
+
+    // 2B. 5 CONFIRMED 110V OUTLETS + SW1 SWITCH + P-AC 220V (with 3D faceplates & readable tags)
+    const outletGroup = new THREE.Group();
+    scene.add(outletGroup);
+
+    function makeTagSprite(text, bg = '#b45309') {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 72;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.roundRect(6, 6, 244, 60, 12);
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 28px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, 128, 37);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      const mat = new THREE.SpriteMaterial({ map: tex, depthTest: false });
+      const sp = new THREE.Sprite(mat);
+      sp.scale.set(0.42, 0.12, 1);
+      sp.renderOrder = 999;
+      return sp;
+    }
+
+    const matOutletPlate = new THREE.MeshStandardMaterial({ color: '#f8fafc', roughness: 0.35 });
+    const matOutletAccent = new THREE.MeshStandardMaterial({ color: '#d97706', roughness: 0.4 });
+    const matSwitchAccent = new THREE.MeshStandardMaterial({ color: '#1e242b', roughness: 0.4 });
+    const matAcAccent = new THREE.MeshStandardMaterial({ color: '#0d7490', roughness: 0.4 });
+
+    const wallElectricalItems = [
+      // 5 confirmed 110V outlets numbered P1-P5 sequentially (all standard 2-gang duplex, z = 0.35 m)
+      { id: 'P1 雙孔', wall: 'A2', x: 0.015, y: 0.60, z: 0.35, w: 0.08, h: 0.12, tagOff: [0.16, 0, 0.18], mat: matOutletAccent, bg: '#b45309' },
+      { id: 'P2 雙孔', wall: 'B1', x: 2.44, y: 0.015, z: 0.35, w: 0.08, h: 0.12, tagOff: [0, 0.16, 0.18], mat: matOutletAccent, bg: '#b45309' },
+      { id: 'P3 雙孔', wall: 'B1', x: 4.60, y: 0.015, z: 0.35, w: 0.08, h: 0.12, tagOff: [0, 0.16, 0.18], mat: matOutletAccent, bg: '#b45309' },
+      { id: 'P4 雙孔', wall: 'B2', x: 2.70, y: W - 0.015, z: 0.35, w: 0.08, h: 0.12, tagOff: [0, -0.16, 0.18], mat: matOutletAccent, bg: '#b45309' },
+      { id: 'P5 雙孔', wall: 'B2', x: 4.55, y: W - 0.015, z: 0.35, w: 0.08, h: 0.12, tagOff: [0, -0.16, 0.18], mat: matOutletAccent, bg: '#b45309' },
+      // Entrance single-circuit switch SW1 & existing 220V AC outlet
+      { id: 'SW1 單切', wall: 'B2', x: 0.20, y: W - 0.015, z: 1.20, w: 0.08, h: 0.12, tagOff: [0.06, -0.16, 0.16], mat: matSwitchAccent, bg: '#1e242b' },
+      { id: 'P-AC 220V', wall: 'A1', x: L - 0.015, y: 1.29, z: 2.41, w: 0.08, h: 0.12, tagOff: [-0.16, 0, -0.14], mat: matAcAccent, bg: '#0d7490' }
+    ];
+
+    for (const item of wallElectricalItems) {
+      const isXWall = (item.wall === 'A1' || item.wall === 'A2');
+      const sx = isXWall ? 0.024 : item.w;
+      const sy = isXWall ? item.w : 0.024;
+      addBox(outletGroup, item.x, item.y, item.z, sx, sy, item.h, matOutletPlate, false, false);
+      addBox(outletGroup, item.x + (item.wall === 'A2' ? 0.014 : (item.wall === 'A1' ? -0.014 : 0)),
+        item.y + (item.wall === 'B1' ? 0.014 : (item.wall === 'B2' ? -0.014 : 0)),
+        item.z, isXWall ? 0.008 : item.w * 0.72, isXWall ? item.w * 0.72 : 0.008, item.h * 0.62, item.mat, false, false);
+      const tag = makeTagSprite(item.id, item.bg);
+      tag.position.copy(to3D(item.x + item.tagOff[0], item.y + item.tagOff[1], item.z + item.tagOff[2]));
+      outletGroup.add(tag);
+    }
+
+    // 3. THREE BLACK LIGHTING TRACKS (T1 at y=0.65, T2 at y=2.95, T3 at x=5.20) with physically tilted COB spot housings
+    const matTrackGlow = new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#fff8eb', emissiveIntensity: 1.4, roughness: 0.2 });
+    const trackZ = H - 0.03;
+    STUDIO_SPEC.lighting.mainTracks.forEach((tr, idx) => {
+      const ty = MAIN_TRACK_YS[idx];
+      addBox(wallGroups.CEIL, (tr.xStart + tr.xEnd) / 2, ty, trackZ, tr.lengthM, 0.035, 0.025, matBlackMetal, false, false);
+      for (const lx of STUDIO_SPEC.lighting.circuits.C1.centersX) {
+        addBox(wallGroups.CEIL, lx, ty, trackZ - 0.03, 1.0, 0.048, 0.038, matBlackMetal, false, false);
+        addBox(wallGroups.CEIL, lx, ty, trackZ - 0.051, 0.96, 0.034, 0.005, matTrackGlow, false, false);
+      }
+    });
+    const t3 = STUDIO_SPEC.lighting.recessTrack;
+    addBox(wallGroups.CEIL, t3.x, (t3.yStart + t3.yEnd) / 2, trackZ, 0.035, t3.lengthM, 0.025, matBlackMetal, false, false);
+
+    // Build physically tilted COB spot housings aligned via lookAt() to each spot's real target
+    for (const s of COB_SPOTS_SPEC) {
+      // Short vertical stem from track
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.045, 8), matBlackMetal);
+      stem.position.copy(to3D(s.from[0], s.from[1], trackZ - 0.03));
+      wallGroups.CEIL.add(stem);
+      // Aimed lamp head group (local +Z points toward target)
+      const headG = new THREE.Group();
+      headG.position.copy(to3D(s.from[0], s.from[1], trackZ - 0.065));
+      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.11, 14), matBlackMetal);
+      barrel.rotation.x = Math.PI / 2;
+      headG.add(barrel);
+      const lens = new THREE.Mesh(new THREE.CircleGeometry(0.026, 12), matTrackGlow);
+      lens.position.set(0, 0, 0.056);
+      headG.add(lens);
+      headG.lookAt(to3D(s.to[0], s.to[1], s.to[2]));
+      wallGroups.CEIL.add(headG);
+    }
+
+    // 4. ACOUSTIC PANELS (46 panels: neutral 3-tone charcoal/warm-grey/off-white to let drums & rug shine)
+    // D zone: A1 & A2 irregular Geometry 4 (Stage 1)
+    const dToneMap = { 'D0 珍珠白': matPanelLight, 'D1 暖陶土': matPanelMid, 'D2 暖炭灰': matPanelDark };
+    for (const p of STUDIO_SPEC.wallAcoustic.customPanels) {
+      const wM = (p.yEnd - p.yStart) - 0.015;
+      const hM = (p.zEnd - p.zStart) - 0.015;
+      const cy = (p.yStart + p.yEnd) / 2;
+      const cz = (p.zStart + p.zEnd) / 2;
+      const pMat = dToneMap[p.tone] || matPanelMid;
+      if (p.wall === 'A1') {
+        addBox(wallGroups.A1, L - 0.05 - 0.05, cy, cz, 0.10, wM, hM, pMat);
+      } else {
+        addBox(wallGroups.A2, 0.05 + 0.05, cy, cz, 0.10, wM, hM, pMat);
+      }
+    }
+
+    // B zone: 6 ceiling clouds (120 x 60 x 10 cm, dropped 10 cm -> center z = 2.75 m)
+    for (const c of STUDIO_SPEC.ceilingAcoustic.clouds) {
+      addBox(wallGroups.CEIL, c.cx, c.cy, H - 0.15, 1.20, 0.60, 0.10, matPanelLight, true, false);
+    }
+
+    // E zone: beam wrap 5cm flush (3 sides, matching Morandi blue beam)
+    addBox(wallGroups.CEIL, bm1.xStart - 0.025, W / 2, H - bm1.depth / 2, 0.05, W - 0.04, bm1.depth, matPanelBeam);
+    addBox(wallGroups.CEIL, bm1.xEnd + 0.025, W / 2, H - bm1.depth / 2, 0.05, W - 0.04, bm1.depth, matPanelBeam);
+    addBox(wallGroups.CEIL, bm1.xCenter, W / 2, bm1.zBottom - 0.025, bm1.width + 0.10, W - 0.04, 0.05, matPanelBeam);
+
+    // C zone: 45-deg vertical corner traps (A1-B1 and A2-B1) + A1 top slant traps
+    function addCornerTrap(cx, cy, cz, rotY) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(0.60, 1.19, 0.10), matTrap);
+      m.position.copy(to3D(cx, cy, cz));
+      m.rotation.y = rotY;
+      m.castShadow = true; m.receiveShadow = true;
+      shell.add(m);
+    }
+    // Exact center offset for 60cm-wide, 10cm-thick panel straddling 90-deg corner: 0.60/(2*sqrt2) + 0.05/sqrt2 = 0.2475 m
+    const trapOff = 0.2475;
+    addCornerTrap(trapOff, trapOff, 0.60, Math.PI / 4);
+    addCornerTrap(trapOff, trapOff, 1.80, Math.PI / 4);
+    addCornerTrap(L - trapOff, trapOff, 0.60, -Math.PI / 4);
+    addCornerTrap(L - trapOff, trapOff, 1.80, -Math.PI / 4);
+    // A1 top corner traps flanking AC (straddling x=L, z=H)
+    for (const tp of STUDIO_SPEC.ceilingAcoustic.slantCorner.panels) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.60, tp.yEnd - tp.yStart), matTrap);
+      m.position.copy(to3D(L - trapOff, tp.yCenter, H - trapOff));
+      m.rotation.z = Math.PI / 4;
+      wallGroups.CEIL.add(m);
+    }
+
+    // A zone: Stage 2 side wall panels (8 panels, 60 x 120 x 10 cm, 5 cm air gap, alternating charcoal & light warm grey)
+    const stage2B1Meshes = [];
+    const stage2B2Meshes = [];
+    STUDIO_SPEC.wallAcoustic.standardPanels.forEach((sp, idx) => {
+      const isB1 = sp.wall === 'B1';
+      const s2Mat = (idx % 2 === 0) ? matPanelS2Dark : matPanelS2Light;
+      const mesh = addBox(
+        isB1 ? wallGroups.B1 : wallGroups.B2,
+        sp.x, isB1 ? 0.10 : W - 0.10, sp.z,
+        sp.w, 0.10, sp.h, s2Mat
+      );
+      mesh.userData = { x: sp.x, wall: sp.wall };
+      (isB1 ? stage2B1Meshes : stage2B2Meshes).push(mesh);
+    });
+
+    // 5. DRUM KIT & TEACHING STUDIO FURNITURE
+    const furnRoot = new THREE.Group();
+    scene.add(furnRoot);
+
+    // Persian Patterned Drum Rug (240 x 180 cm) — STRICTLY CENTERED on acoustic symmetry axis y = 1.80 m per Report §1-2!
+    const DRUM_Y = 1.80;
+    const matRug = new THREE.MeshStandardMaterial({ map: makePersianRugTexture(), roughness: 0.94 });
+    addBox(furnRoot, 4.60, DRUM_Y, 0.008, 1.80, 2.40, 0.016, matRug, false, true);
+
+    // Acoustic Drum Kit Group (facing A2 = -X, centered at y = DRUM_Y = 1.55 m)
+    const drumG = new THREE.Group();
+    furnRoot.add(drumG);
+
+    // Bass Drum 22" x 16" (radius 0.28m, length 0.41m)
+    const kick = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.41, 28), matDrumShell);
+    kick.rotation.z = Math.PI / 2;
+    kick.position.copy(to3D(4.38, DRUM_Y, 0.30));
+    kick.castShadow = true;
+    drumG.add(kick);
+    const kickHead = new THREE.Mesh(new THREE.CylinderGeometry(0.265, 0.265, 0.425, 28), matDrumHead);
+    kickHead.rotation.z = Math.PI / 2;
+    kickHead.position.copy(to3D(4.38, DRUM_Y, 0.30));
+    drumG.add(kickHead);
+
+    // Snare 14" x 5"
+    const snare = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.13, 24), matChrome);
+    snare.position.copy(to3D(4.65, DRUM_Y + 0.28, 0.72));
+    snare.castShadow = true;
+    drumG.add(snare);
+    const snareHead = new THREE.Mesh(new THREE.CylinderGeometry(0.172, 0.172, 0.135, 24), matDrumHead);
+    snareHead.position.copy(to3D(4.65, DRUM_Y + 0.28, 0.72));
+    drumG.add(snareHead);
+    addBox(drumG, 4.65, DRUM_Y + 0.28, 0.33, 0.03, 0.03, 0.66, matChrome);
+
+    // Rack Tom 12" x 8" (tilted toward drummer at +X -> negative rotation.z)
+    const tom1G = new THREE.Group();
+    tom1G.position.copy(to3D(4.42, DRUM_Y + 0.12, 0.86));
+    tom1G.rotation.z = -0.32;
+    const tom1 = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.155, 0.21, 24), matDrumShell);
+    tom1.castShadow = true;
+    tom1G.add(tom1);
+    const tom1Head = new THREE.Mesh(new THREE.CylinderGeometry(0.148, 0.148, 0.216, 24), matDrumHead);
+    tom1G.add(tom1Head);
+    drumG.add(tom1G);
+
+    // Floor Tom 16" x 14"
+    const ftom = new THREE.Mesh(new THREE.CylinderGeometry(0.205, 0.205, 0.36, 24), matDrumShell);
+    ftom.position.copy(to3D(4.65, DRUM_Y - 0.48, 0.56));
+    ftom.castShadow = true;
+    drumG.add(ftom);
+    const ftomHead = new THREE.Mesh(new THREE.CylinderGeometry(0.195, 0.195, 0.37, 24), matDrumHead);
+    ftomHead.position.copy(to3D(4.65, DRUM_Y - 0.48, 0.56));
+    drumG.add(ftomHead);
+    for (let a = 0; a < 3; a++) {
+      const ang = a * (Math.PI * 2 / 3);
+      addBox(drumG, 4.65 + Math.cos(ang) * 0.20, (DRUM_Y - 0.48) + Math.sin(ang) * 0.20, 0.28, 0.015, 0.015, 0.56, matChrome);
+    }
+
+    // Cymbals: Hi-hat (14"), Crash (18"), Ride (20") — negative tiltZ tilts toward drummer (+X)
+    function addCymbal(rx, ry, rz, rad, tiltX = 0, tiltZ = 0) {
+      const cym = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad, 0.008, 28), matBrass);
+      cym.position.copy(to3D(rx, ry, rz));
+      cym.rotation.set(tiltX, 0, tiltZ);
+      cym.castShadow = true;
+      drumG.add(cym);
+      const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.015, rz, 8), matChrome);
+      stand.position.copy(to3D(rx, ry, rz / 2));
+      drumG.add(stand);
+    }
+    addCymbal(4.65, DRUM_Y + 0.62, 0.94, 0.18, 0, 0);          // Hi-hat at y=2.17 (outer edge 2.35!)
+    addCymbal(4.24, DRUM_Y + 0.58, 1.24, 0.23, -0.14, -0.26);  // Crash at y=2.13
+    addCymbal(4.28, DRUM_Y - 0.58, 1.05, 0.254, 0.16, -0.22);  // Ride at y=0.97
+
+    // Drum Throne (movable in group mode)
+    const throneG = new THREE.Group();
+    const throneSeat = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.09, 20), matBlackMetal);
+    throneSeat.position.set(0, 0.52, 0);
+    throneSeat.castShadow = true;
+    throneG.add(throneSeat);
+    const thronePost = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.025, 0.48, 10), matChrome);
+    thronePost.position.set(0, 0.24, 0);
+    throneG.add(thronePost);
+    furnRoot.add(throneG);
+
+    // Future PA Monitors Group (hidden by default since current studio uses headphones; toggleable to verify future y=0.90/2.70 spots)
+    const paGroup = new THREE.Group();
+    paGroup.visible = false;
+    furnRoot.add(paGroup);
+
+    function addPAOnStand(rx, ry) {
+      const g = new THREE.Group();
+      for (let i = 0; i < 3; i++) {
+        const a = i * (Math.PI * 2 / 3) + 0.3;
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.56, 8), matBlackMetal);
+        leg.position.set(Math.cos(a) * 0.16, 0.24, Math.sin(a) * 0.16);
+        leg.rotation.z = Math.cos(a) * 0.52;
+        leg.rotation.x = -Math.sin(a) * 0.52;
+        g.add(leg);
+      }
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.020, 0.92, 10), matBlackMetal);
+      pole.position.set(0, 0.80, 0);
+      g.add(pole);
+      const cab = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.46, 0.28), matBlackMetal);
+      cab.position.set(0, 1.48, 0);
+      cab.castShadow = true;
+      g.add(cab);
+      const grille = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.38, 0.01), matTrap);
+      grille.position.set(0, 1.48, 0.142);
+      g.add(grille);
+      g.position.copy(to3D(rx, ry, 0));
+      g.rotation.y = Math.atan2(5.05 - rx, DRUM_Y - ry);
+      paGroup.add(g);
+    }
+    addPAOnStand(3.55, 0.90);
+    addPAOnStand(3.55, 2.70);
+
+    // Slim Fixed Teacher Audio Control Rack (56 x 35 x 88 cm) flush against B2 rear (y = 3.40 m -> leaves 88 cm clear walkway to Hi-Hat!)
+    const rackAudioG = new THREE.Group();
+    const arW = 0.56, arD = 0.35, arH = 0.88;
+    for (const dx of [-arW / 2 + 0.02, arW / 2 - 0.02]) {
+      for (const dz of [-arD / 2 + 0.02, arD / 2 - 0.02]) {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.026, arH, 0.026), matBlackMetal);
+        post.position.set(dx, arH / 2, dz);
+        post.castShadow = true;
+        rackAudioG.add(post);
+      }
+    }
+    for (const sy of [0.14, 0.54, arH]) {
+      const sh = new THREE.Mesh(new THREE.BoxGeometry(arW, 0.026, arD), sy === arH ? matWoodWarm : matBlackMetal);
+      sh.position.set(0, sy, 0);
+      sh.castShadow = true; sh.receiveShadow = true;
+      rackAudioG.add(sh);
+    }
+    // Small Audio Mixer on top left (facing -Z toward teacher)
+    const mixerBody = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.045, 0.24), matBlackMetal);
+    mixerBody.position.set(-0.13, arH + 0.035, 0.01);
+    rackAudioG.add(mixerBody);
+    for (let ch = 0; ch < 4; ch++) {
+      const fader = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.014, 0.045), matChrome);
+      fader.position.set(-0.20 + ch * 0.045, arH + 0.062, -0.04);
+      rackAudioG.add(fader);
+    }
+    // Laptop on top right (screen opens toward -Z = facing teacher & drummer!)
+    const lap = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.014, 0.19), matBlackMetal);
+    lap.position.set(0.12, arH + 0.02, -0.01);
+    rackAudioG.add(lap);
+    const lapScrG = new THREE.Group();
+    lapScrG.position.set(0.12, arH + 0.026, 0.082);
+    lapScrG.rotation.x = 0.22;
+    const lapLid = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.18, 0.012), matBlackMetal);
+    lapLid.position.set(0, 0.09, 0);
+    lapScrG.add(lapLid);
+    const lapDisplay = new THREE.Mesh(
+      new THREE.BoxGeometry(0.23, 0.15, 0.004),
+      new THREE.MeshStandardMaterial({ color: '#dbeafe', emissive: '#93c5fd', emissiveIntensity: 0.35, roughness: 0.2 })
+    );
+    lapDisplay.position.set(0, 0.09, -0.007);
+    lapScrG.add(lapDisplay);
+    rackAudioG.add(lapScrG);
+    // Phone on angled stand at front-left of rack top
+    const phone = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.14, 0.01), matBlackMetal);
+    phone.position.set(-0.16, arH + 0.08, -0.13);
+    phone.rotation.x = 0.28;
+    rackAudioG.add(phone);
+    // Middle shelf & bottom shelf of Fixed Audio Rack: Headphone Amp + Small Drum-Key/Tuner Tool Box
+    const hpAmp = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.065, 0.22), matBlackMetal);
+    hpAmp.position.set(0, 0.585, -0.03);
+    rackAudioG.add(hpAmp);
+    for (let k = 0; k < 4; k++) {
+      const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.015, 10), matChrome);
+      knob.rotation.x = Math.PI / 2;
+      knob.position.set(-0.15 + k * 0.10, 0.59, -0.145);
+      rackAudioG.add(knob);
+    }
+    // Small tool box on bottom shelf (drum keys, tuner, felts, Moongel)
+    const toolBox = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.12, 0.22), matTrap);
+    toolBox.position.set(-0.08, 0.153 + 0.06, 0);
+    rackAudioG.add(toolBox);
+    rackAudioG.position.copy(to3D(5.18, 3.40, 0));
+    furnRoot.add(rackAudioG);
+
+    // IKEA RÅSKOG Rolling Utility Cart (outer 45 x 35 x 78 cm; inner tapered basket ~38 x 28 cm!)
+    const cartG = new THREE.Group();
+    const matRaskog = new THREE.MeshStandardMaterial({ color: '#2b323b', roughness: 0.48, metalness: 0.45 });
+    for (const sy of [0.16, 0.44, 0.72]) {
+      // Realistic inner basket dimensions (38 x 28 cm inside 45 x 35 cm outer steel frame)
+      const base = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.014, 0.28), matRaskog);
+      base.position.set(0, sy, 0);
+      base.castShadow = true;
+      cartG.add(base);
+      const rimF = new THREE.Mesh(new THREE.BoxGeometry(0.39, 0.065, 0.012), matRaskog);
+      rimF.position.set(0, sy + 0.035, 0.14);
+      const rimB = rimF.clone(); rimB.position.z = -0.14;
+      const rimL = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.065, 0.29), matRaskog);
+      rimL.position.set(-0.19, sy + 0.035, 0);
+      const rimR = rimL.clone(); rimR.position.x = 0.19;
+      cartG.add(rimF, rimB, rimL, rimR);
+    }
+    // Realistically sized items that ACTUALLY fit inside 38x28 cm RÅSKOG basket:
+    // Middle basket: 6" compact practice pad (16 cm dia) + spare sticks (12" pads live on 55cm-deep BROR!)
+    const miniPad = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.022, 8), matTrap);
+    miniPad.position.set(-0.08, 0.46, 0);
+    cartG.add(miniPad);
+    // Top basket: US-Letter drum book (30.5 x 23 cm fits inside 38 x 28 cm!) + pen/key/tuner cup
+    const topBook = new THREE.Mesh(new THREE.BoxGeometry(0.305, 0.018, 0.23), matPoster1);
+    topBook.position.set(-0.03, 0.738, 0);
+    cartG.add(topBook);
+    const penCup = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.034, 0.095, 12), matWoodWarm);
+    penCup.position.set(0.14, 0.775, 0.04);
+    cartG.add(penCup);
+    for (const dx of [-0.21, 0.21]) {
+      for (const dz of [-0.14, 0.14]) {
+        const legM = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.74, 8), matRaskog);
+        legM.position.set(dx, 0.41, dz);
+        cartG.add(legM);
+        const caster = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.018, 10), matBlackMetal);
+        caster.rotation.z = Math.PI / 2;
+        caster.position.set(dx, 0.024, dz);
+        cartG.add(caster);
+      }
+    }
+    furnRoot.add(cartG);
+
+    // Kick Drum Clip-on Mic (clamped on top batter rim of 22" kick) + Studio Headphones (Drummer & Teacher) + Real Signal Cables
+    // 1. Kick Mic clamped on kick drum top edge (4.58, 1.80, 0.58)
+    const kickMicG = new THREE.Group();
+    const micClamp = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.04, 0.04), matBlackMetal);
+    kickMicG.add(micClamp);
+    const micBody = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.018, 0.11, 14), matBlackMetal);
+    micBody.rotation.z = Math.PI / 2 - 0.35;
+    micBody.position.set(-0.04, 0.05, 0);
+    kickMicG.add(micBody);
+    const micCapsule = new THREE.Mesh(new THREE.SphereGeometry(0.024, 12, 10), matChrome);
+    micCapsule.position.set(-0.09, 0.07, 0);
+    kickMicG.add(micCapsule);
+    kickMicG.position.copy(to3D(4.58, DRUM_Y, 0.58));
+    furnRoot.add(kickMicG);
+
+    // 2. Studio Headphones Helper (resting on drummer throne & teacher stool)
+    function createHeadphones() {
+      const hg = new THREE.Group();
+      const band = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.012, 8, 20, Math.PI), matBlackMetal);
+      band.rotation.x = Math.PI / 2;
+      hg.add(band);
+      for (const sx of [-0.085, 0.085]) {
+        const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.032, 14), matBlackMetal);
+        cup.rotation.z = Math.PI / 2;
+        cup.position.set(sx, 0, 0);
+        hg.add(cup);
+      }
+      return hg;
+    }
+    const hpDrummer = createHeadphones();
+    hpDrummer.position.copy(to3D(5.05, DRUM_Y, 0.585));
+    const hpTeacher = createHeadphones();
+    hpTeacher.position.copy(to3D(5.02, 2.75, 0.555));
+    furnRoot.add(hpDrummer, hpTeacher);
+
+    // 3. Realistic Floor-Routed Audio Cables (Speaker lines in paGroup, Kick XLR & Dual Headphone lines always visible)
+    function addCable(targetGroup, pointsRoom, colorHex, radius = 0.007) {
+      const curve = new THREE.CatmullRomCurve3(pointsRoom.map((p) => to3D(p[0], p[1], p[2])));
+      const geo = new THREE.TubeGeometry(curve, 32, radius, 8, false);
+      const mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.65 });
+      const mesh = new THREE.Mesh(geo, mat);
+      targetGroup.add(mesh);
+      return mesh;
+    }
+    // Speaker Cables (inside paGroup so they toggle cleanly with future PA speakers)
+    addCable(paGroup, [[5.05, 3.40, 0.88], [5.05, 3.54, 0.02], [3.65, 3.50, 0.015], [3.55, 2.70, 0.02], [3.55, 2.70, 1.32]], '#334155', 0.008);
+    addCable(paGroup, [[5.05, 3.40, 0.88], [5.15, 3.50, 0.02], [5.46, 3.15, 0.015], [5.46, 0.85, 0.015], [3.85, 0.88, 0.015], [3.55, 0.90, 0.02], [3.55, 0.90, 1.32]], '#334155', 0.008);
+    // Kick Mic XLR Cable -> Mixer on Audio Rack
+    addCable(furnRoot, [[4.58, DRUM_Y, 0.56], [4.62, DRUM_Y, 0.02], [4.85, 2.55, 0.015], [5.05, 3.25, 0.02], [5.05, 3.40, 0.88]], '#111827', 0.007);
+    // Headphone Line 1 (Splitter -> Teacher)
+    addCable(furnRoot, [[5.12, 3.24, 0.58], [5.12, 3.05, 0.02], [5.05, 2.88, 0.02], [5.02, 2.80, 0.55]], '#0369a1', 0.005);
+    // Headphone Line 2 (Splitter -> Drummer)
+    addCable(furnRoot, [[5.22, 3.24, 0.58], [5.30, 2.95, 0.02], [5.30, 2.25, 0.015], [5.10, DRUM_Y + 0.08, 0.02], [5.05, DRUM_Y, 0.58]], '#0369a1', 0.005);
+
+    // Mobile Magnetic Whiteboard — REAL Taiwan standard 3x4 ft landscape (120 cm W x 90 cm H board, z = 0.85..1.75 m)
+    const wbG = new THREE.Group();
+    const wbBoard = new THREE.Mesh(new THREE.BoxGeometry(1.20, 0.90, 0.024), matWhiteboard);
+    wbBoard.position.set(0, 1.30, 0);
+    wbBoard.castShadow = true;
+    wbG.add(wbBoard);
+    // Thin aluminum border & bottom marker tray
+    const wbBorderTop = new THREE.Mesh(new THREE.BoxGeometry(1.23, 0.025, 0.032), matChrome);
+    wbBorderTop.position.set(0, 1.76, 0);
+    wbG.add(wbBorderTop);
+    const wbTray = new THREE.Mesh(new THREE.BoxGeometry(1.23, 0.03, 0.08), matChrome);
+    wbTray.position.set(0, 0.84, 0.025);
+    wbG.add(wbTray);
+    // H-frame rolling stand (width 1.24m, depth 0.50m, height 1.76m)
+    for (const sx of [-0.62, 0.62]) {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.028, 1.72, 0.028), matBlackMetal);
+      post.position.set(sx, 0.88, 0);
+      wbG.add(post);
+      const foot = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.035, 0.50), matBlackMetal);
+      foot.position.set(sx, 0.05, 0);
+      wbG.add(foot);
+    }
+    const wbBar = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.025, 0.025), matBlackMetal);
+    wbBar.position.set(0, 0.32, 0);
+    wbG.add(wbBar);
+    furnRoot.add(wbG);
+
+    // Teacher Teaching Stool + Music Stand on B2 (drummer's left / Hi-Hat side)
+    const teacherStoolG = new THREE.Group();
+    const tsSeat = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.07, 20), matFabricChair);
+    tsSeat.position.set(0, 0.50, 0);
+    tsSeat.castShadow = true;
+    teacherStoolG.add(tsSeat);
+    const tsPost = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.025, 0.48, 10), matBlackMetal);
+    tsPost.position.set(0, 0.24, 0);
+    teacherStoolG.add(tsPost);
+    furnRoot.add(teacherStoolG);
+
+    // Music Stand on drummer's front-left (Hi-Hat side), facing directly toward drummer (5.05, 1.80)
+    const musicStandG = new THREE.Group();
+    const msBase = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.20, 0.02, 12), matBlackMetal);
+    msBase.position.set(0, 0.01, 0);
+    musicStandG.add(msBase);
+    const msPost = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.014, 1.02, 8), matBlackMetal);
+    msPost.position.set(0, 0.51, 0);
+    musicStandG.add(msPost);
+    const msTrayG = new THREE.Group();
+    msTrayG.position.set(0, 1.05, 0);
+    msTrayG.rotation.x = -0.45; // local +Z face tilts upward for reading
+    const msTray = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.34, 0.015), matBlackMetal);
+    msTrayG.add(msTray);
+    const msSheet = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.28, 0.004), matWhiteboard);
+    msSheet.position.set(0, 0, 0.010);
+    msTrayG.add(msSheet);
+    musicStandG.add(msTrayG);
+    const msX = 4.18, msY = 2.76;
+    musicStandG.position.copy(to3D(msX, msY, 0));
+    musicStandG.rotation.y = Math.atan2(5.05 - msX, DRUM_Y - msY); // front-left of centered drum kit, leaving rear entry open!
+    furnRoot.add(musicStandG);
+
+    // Compact 2-seat Sofa (155 x 82 x 76 cm, backrest below 85 cm wall panels) at x = 0.70..2.25
+    const sofaG = new THREE.Group();
+    addBox(sofaG, 1.475, 0.59, 0.24, 1.55, 0.80, 0.24, matFabricSofa); // seat base
+    addBox(sofaG, 1.475, 0.28, 0.55, 1.55, 0.18, 0.44, matFabricSofa); // backrest z<=0.77m
+    addBox(sofaG, 0.755, 0.59, 0.44, 0.12, 0.80, 0.36, matFabricSofa); // left arm
+    addBox(sofaG, 2.195, 0.59, 0.44, 0.12, 0.80, 0.36, matFabricSofa); // right arm
+    for (const lx of [0.78, 2.17]) {
+      for (const ly of [0.25, 0.92]) {
+        addBox(sofaG, lx, ly, 0.06, 0.04, 0.04, 0.12, matWoodDark);
+      }
+    }
+    furnRoot.add(sofaG);
+
+    // Single Orange Accent Lounge Chair (68 x 68 cm) — front faces local +Z, backrest at local -Z so atan2 aims it cleanly!
+    const chairG = new THREE.Group();
+    const chSeat = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.22, 0.66), matFabricChair);
+    chSeat.position.set(0, 0.31, 0);
+    chSeat.castShadow = true;
+    chairG.add(chSeat);
+    const chBack = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.42, 0.15), matFabricChair);
+    chBack.position.set(0, 0.58, -0.255); // backrest at -Z -> chair faces +Z
+    chBack.castShadow = true;
+    chairG.add(chBack);
+    for (const ax of [-0.30, 0.30]) {
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.22, 0.62), matFabricChair);
+      arm.position.set(ax, 0.48, -0.02);
+      chairG.add(arm);
+    }
+    for (const dx of [-0.26, 0.26]) {
+      for (const dz of [-0.24, 0.24]) {
+        const lg = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.014, 0.20, 8), matWoodDark);
+        lg.position.set(dx, 0.10, dz);
+        chairG.add(lg);
+      }
+    }
+    furnRoot.add(chairG);
+
+    // 2 Stackable Wood Stools (IKEA KYRRE style, Ø 38 x 45 cm) — sturdy legs splayed OUTWARD toward floor!
+    function createStool() {
+      const g = new THREE.Group();
+      const top = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.028, 20), matWoodWarm);
+      top.position.set(0, 0.44, 0);
+      top.castShadow = true;
+      g.add(top);
+      // 3 legs going from inner seat radius (0.11 m at y=0.43) OUTWARD to wider floor stance (0.175 m at y=0.00)
+      for (let i = 0; i < 3; i++) {
+        const a = i * (Math.PI * 2 / 3);
+        const pTop = new THREE.Vector3(Math.cos(a) * 0.11, 0.43, Math.sin(a) * 0.11);
+        const pBot = new THREE.Vector3(Math.cos(a) * 0.175, 0.0, Math.sin(a) * 0.175);
+        const dir = new THREE.Vector3().subVectors(pBot, pTop);
+        const len = dir.length();
+        const lg = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.013, len, 8), matWoodWarm);
+        lg.position.copy(pTop).add(pBot).multiplyScalar(0.5);
+        lg.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), dir.clone().normalize());
+        lg.castShadow = true;
+        g.add(lg);
+      }
+      return g;
+    }
+    const stool1 = createStool();
+    const stool2 = createStool();
+    furnRoot.add(stool1, stool2);
+
+    // Two Plug-in Warm Floor Lamps
+    function addFloorLamp(rx, ry) {
+      const g = new THREE.Group();
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.025, 18), matBlackMetal);
+      base.position.set(0, 0.0125, 0);
+      g.add(base);
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.014, 1.52, 10), matBlackMetal);
+      pole.position.set(0, 0.76, 0);
+      g.add(pole);
+      const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.18, 0.26, 20, 1, true), matLampShade);
+      shade.material.side = THREE.DoubleSide;
+      shade.position.set(0, 1.55, 0);
+      g.add(shade);
+      g.position.copy(to3D(rx, ry, 0));
+      furnRoot.add(g);
+    }
+    addFloorLamp(0.45, 0.58);
+    addFloorLamp(4.72, 0.36);
+
+    // @jmudrums life & studio details: Potted plant near entrance lounge, wall art & glowing sign on B2, standing cymbal row when rack is moved out
+    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.11, 0.30, 16), matPot);
+    pot.position.copy(to3D(0.55, 1.25, 0.15));
+    pot.castShadow = true;
+    furnRoot.add(pot);
+    for (let i = 0; i < 6; i++) {
+      const a = i * (Math.PI * 2 / 6);
+      const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8), matPlant);
+      leaf.scale.set(0.7, 1.8, 0.5);
+      leaf.position.copy(to3D(0.55 + Math.cos(a) * 0.10, 1.25 + Math.sin(a) * 0.10, 0.48 + (i % 2) * 0.12));
+      leaf.rotation.set(Math.sin(a) * 0.35, 0, -Math.cos(a) * 0.35);
+      furnRoot.add(leaf);
+    }
+
+    // Framed posters on B2 bare wall gaps (removed glowing white sign box above audio rack)
+    addBox(wallGroups.B2, 0.78, W - 0.02, 1.55, 0.44, 0.02, 0.60, matPoster1, false, false);
+    addBox(wallGroups.B2, 2.98, W - 0.02, 1.62, 0.38, 0.02, 0.52, matPoster2, false, false);
+
+    // 10 Mixed-Size Spare Cymbals moved to A1 rear-right wall (y = 2.40..3.45 m, strictly OUTSIDE AC zone y = 1.34..2.26 m!)
+    // Leaning back against A1 sealed acoustic panels (x = 5.75 m), facing into room (-X)
+    const rearCymbalG = new THREE.Group();
+    const matBrassWarm = new THREE.MeshStandardMaterial({ color: '#c8963e', roughness: 0.28, metalness: 0.80 });
+    const matBrassDark = new THREE.MeshStandardMaterial({ color: '#a87c35', roughness: 0.36, metalness: 0.72 });
+    const cymMats = [matBrass, matBrassWarm, matBrassDark];
+    const spareCymbals = [
+      // Back row leaning directly against A1 panel face (x = 5.75 m), y = 2.46..3.40 (clear of AC y<=2.26 & B2 wall y=3.60)
+      { y: 2.52, inch: 21, layer: 0, m: 0 },
+      { y: 2.70, inch: 20, layer: 0, m: 1 },
+      { y: 2.86, inch: 18, layer: 0, m: 2 },
+      { y: 3.02, inch: 20, layer: 0, m: 0 },
+      { y: 3.19, inch: 19, layer: 0, m: 1 },
+      { y: 3.35, inch: 16, layer: 0, m: 2 },
+      // Front staggered row leaning slightly against back row
+      { y: 2.61, inch: 16, layer: 1, m: 2 },
+      { y: 2.78, inch: 14, layer: 1, m: 0 },
+      { y: 2.95, inch: 18, layer: 1, m: 1 },
+      { y: 3.12, inch: 14, layer: 1, m: 0 }
+    ];
+    for (const c of spareCymbals) {
+      const r = (c.inch * 0.0254) / 2;
+      const lean = c.layer === 0 ? 0.13 : 0.18;
+      const wallOffset = c.layer === 0 ? 0.012 : 0.052;
+      const cz = r * Math.cos(lean);
+      const cx = (L - 0.15) - wallOffset - r * Math.sin(lean); // A1 panel face sits at x = L - 0.15 = 5.75 m
+      const cg = new THREE.Group();
+      const disc = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.008, 28), cymMats[c.m]);
+      disc.castShadow = true;
+      cg.add(disc);
+      const bell = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.16, r * 0.24, 0.024, 18), cymMats[c.m]);
+      bell.position.set(0, 0.010, 0);
+      cg.add(bell);
+      // Positive Z rotation (+pi/2 - lean) makes top rim lean BACK toward A1 (+X) and face into room (-X)
+      cg.rotation.z = Math.PI / 2 - lean;
+      cg.position.copy(to3D(cx, c.y, cz));
+      rearCymbalG.add(cg);
+    }
+    furnRoot.add(rearCymbalG);
+
+    // 6. REAL IKEA TAIWAN "BROR" HEAVY-DUTY HIGH SHELVING UNIT (85 cm W x 55 cm D x 190 cm H, 130 kg/shelf)
+    // Dedicated to: 6 x 14" Snare Drums (3 shelves x 2) + Bottom 22"-14" Drumheads & Headphones + Top 10 doz Sticks & 5x12" Pads
+    const rackG = new THREE.Group();
+    const rackW = 0.85, rackD = 0.55, rackH = 1.90;
+    for (const dx of [-rackW / 2 + 0.02, rackW / 2 - 0.02]) {
+      for (const dz of [-rackD / 2 + 0.02, rackD / 2 - 0.02]) {
+        const up = new THREE.Mesh(new THREE.BoxGeometry(0.034, rackH, 0.034), matBlackMetal);
+        up.position.set(dx, rackH / 2, dz);
+        up.castShadow = true;
+        rackG.add(up);
+      }
+    }
+    // 5 Adjustable Shelves: bottom 62cm bay (0.08->0.70), then 3 snare bays (0.70, 1.02, 1.34), top stock bay (1.66)
+    const brorShelves = [0.08, 0.70, 1.02, 1.34, 1.66];
+    for (const sy of brorShelves) {
+      const sh = new THREE.Mesh(new THREE.BoxGeometry(rackW, 0.024, rackD), matWoodWarm);
+      sh.position.set(0, sy, 0);
+      sh.castShadow = true; sh.receiveShadow = true;
+      rackG.add(sh);
+    }
+    // Bottom bay (z = 0.092..0.688): Upright 22"-14" Drumhead Boxes + Pedal Bin + 3 Boxed New Headphones
+    const headBoxes = [
+      { x: -0.34, sz: 0.58, th: 0.032, col: '#e8e2d5' },
+      { x: -0.295, sz: 0.58, th: 0.032, col: '#d8d2c5' },
+      { x: -0.25, sz: 0.53, th: 0.030, col: '#ece6da' },
+      { x: -0.205, sz: 0.44, th: 0.028, col: '#dcd6c9' },
+      { x: -0.165, sz: 0.39, th: 0.028, col: '#e8e2d5' }
+    ];
+    for (const hb of headBoxes) {
+      const box = new THREE.Mesh(
+        new THREE.BoxGeometry(hb.th, hb.sz, Math.min(hb.sz, rackD - 0.03)),
+        new THREE.MeshStandardMaterial({ color: hb.col, roughness: 0.85 })
+      );
+      box.position.set(hb.x, 0.092 + hb.sz / 2, 0);
+      box.castShadow = true;
+      rackG.add(box);
+    }
+    const pedalBox = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.24, 0.42), matBlackMetal);
+    pedalBox.position.set(0.18, 0.092 + 0.12, 0);
+    pedalBox.castShadow = true;
+    rackG.add(pedalBox);
+    for (let h = 0; h < 3; h++) {
+      const hpBox = new THREE.Mesh(
+        new THREE.BoxGeometry(0.22, 0.09, 0.20),
+        new THREE.MeshStandardMaterial({ color: h % 2 === 0 ? '#2c3540' : '#3a4654', roughness: 0.6 })
+      );
+      hpBox.position.set(0.18, 0.092 + 0.24 + 0.045 + h * 0.092, 0.02);
+      rackG.add(hpBox);
+    }
+
+    // 6 x 14" Snare Drums across 3 dedicated shelves (2 per shelf, zero mixing with books!)
+    const snareMats = [matDrumShell, matChrome, matBrass, matWoodDark, matBlackMetal, matDrumShell];
+    const snareLevels = [0.712, 1.032, 1.352];
+    let sIdx = 0;
+    for (const lv of snareLevels) {
+      for (const sx of [-0.20, 0.20]) {
+        const sMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.175, 0.175, 0.145, 22), snareMats[sIdx % snareMats.length]);
+        sMesh.position.set(sx, lv + 0.073, 0);
+        sMesh.castShadow = true;
+        rackG.add(sMesh);
+        const sHead = new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.165, 0.150, 22), matDrumHead);
+        sHead.position.set(sx, lv + 0.073, 0);
+        rackG.add(sHead);
+        sIdx++;
+      }
+    }
+
+    // Top shelf (y = 1.672): Left = 10 Dozen New Drumsticks Crate, Right = 5 x 12" Boxed Practice Pads
+    const stickCrate = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.18, 0.43), matWoodDark);
+    stickCrate.position.set(-0.20, 1.672 + 0.09, 0);
+    stickCrate.castShadow = true;
+    rackG.add(stickCrate);
+    const matStick = new THREE.MeshStandardMaterial({ color: '#e6cfa3', roughness: 0.55 });
+    for (let sx = 0; sx < 6; sx++) {
+      for (let sy = 0; sy < 3; sy++) {
+        const st = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.42, 6), matStick);
+        st.rotation.x = Math.PI / 2;
+        st.position.set(-0.33 + sx * 0.052, 1.672 + 0.05 + sy * 0.055, 0.02);
+        rackG.add(st);
+      }
+    }
+    for (let p = 0; p < 5; p++) {
+      const padBox = new THREE.Mesh(
+        new THREE.BoxGeometry(0.33, 0.04, 0.33),
+        new THREE.MeshStandardMaterial({ color: p % 2 === 0 ? '#d8d2c7' : '#58606b', roughness: 0.75 })
+      );
+      padBox.position.set(0.20, 1.672 + 0.02 + p * 0.042, 0.02);
+      padBox.castShadow = true;
+      rackG.add(padBox);
+    }
+    furnRoot.add(rackG);
+
+    // 6B. COMPANION LOW BOOK & GEAR CABINET (IKEA BROR Low Unit 85 x 40 x 76 cm — sits BELOW 85cm acoustic panels on B1!)
+    // Placed beside BROR High Unit at B1 x = 3.65..4.50 m (y = 0.02..0.42 m), holding 36-40 large books stacked SIDE-BY-SIDE!
+    const lowCabG = new THREE.Group();
+    const lcW = 0.85, lcD = 0.40, lcH = 0.76;
+    for (const dx of [-lcW / 2 + 0.02, lcW / 2 - 0.02]) {
+      for (const dz of [-lcD / 2 + 0.02, lcD / 2 - 0.02]) {
+        const up = new THREE.Mesh(new THREE.BoxGeometry(0.03, lcH, 0.03), matBlackMetal);
+        up.position.set(dx, lcH / 2, dz);
+        up.castShadow = true;
+        lowCabG.add(up);
+      }
+    }
+    for (const sy of [0.08, 0.42, lcH]) {
+      const sh = new THREE.Mesh(new THREE.BoxGeometry(lcW, 0.024, lcD), matWoodWarm);
+      sh.position.set(0, sy, 0);
+      sh.castShadow = true; sh.receiveShadow = true;
+      lowCabG.add(sh);
+    }
+    // Middle shelf (z = 0.432): ~36-40 Softcover Large Drum Method Books STACKED FLAT SIDE-BY-SIDE (Left & Right piles, NO front-to-back blocking!)
+    const bookColors = ['#243a54', '#8c3b32', '#d4a359', '#3b5c49', '#4a4e57', '#b8622a', '#e2dcd0'];
+    for (const bx of [-0.20, 0.20]) {
+      for (let b = 0; b < 18; b++) {
+        const bThick = 0.0085;
+        const bk = new THREE.Mesh(
+          new THREE.BoxGeometry(0.305, bThick, 0.23),
+          new THREE.MeshStandardMaterial({ color: bookColors[(b + (bx > 0 ? 3 : 0)) % bookColors.length], roughness: 0.8 })
+        );
+        bk.rotation.y = ((b % 5) - 2) * 0.015;
+        bk.position.set(bx, 0.432 + bThick / 2 + b * (bThick + 0.0008), 0.02);
+        bk.castShadow = true;
+        lowCabG.add(bk);
+      }
+    }
+    // Top surface (z = 0.772): 12" Teaching Practice Pad ready to grab + Stick Cup
+    const teachPad12 = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.155, 0.026, 8), matTrap);
+    teachPad12.position.set(-0.18, lcH + 0.025, 0);
+    teachPad12.castShadow = true;
+    lowCabG.add(teachPad12);
+    const deskStickCup = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.05, 0.18, 12), matBlackMetal);
+    deskStickCup.position.set(0.24, lcH + 0.10, 0);
+    lowCabG.add(deskStickCup);
+    // Bottom shelf (z = 0.092): 2 misc storage bins
+    for (const bx of [-0.20, 0.20]) {
+      const bin = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.22, 0.34), matFabricSofa);
+      bin.position.set(bx, 0.092 + 0.11, 0);
+      lowCabG.add(bin);
+    }
+    lowCabG.position.copy(to3D(4.06, 0.22, 0));
+    furnRoot.add(lowCabG);
+
+    // STATE & LAYOUT UPDATERS
+    const state = {
+      rack: 'b1mid',
+      mode: 'solo',
+      stage2: true,
+      outlets: true,
+      showPA: false,
+      autoHide: true,
+      trackOn: true,
+      floorLampOn: false,
+      showCones: false
+    };
+
+    const RACK_INFO = {
+      b1mid: {
+        wall: 'B1', x: 3.16, y: 0.30, rotY: 0,
+        note: '<strong>高櫃＋矮櫃雙櫃組合（B1 x=2.74–4.48 m）</strong>：左座 IKEA BROR 高櫃（85×55×190 cm）專放 6 顆小鼓＋22"鼓皮＋10打鼓棒＋5個12"打點板盒；右座 BROR 矮櫃（85×40×76 cm，低於上方吸音板）專責左右平放 36–40 本大開本教材與雜物。'
+      },
+      corner: {
+        wall: 'B2', x: 5.27, y: W - 0.30, rotY: 0,
+        note: '<strong>目前位置 2（B2 梁後角落 x=4.85–5.70 m）</strong>：位於老師身後角落，會與 B2 固定音訊機櫃較擠。'
+      }
+    };
+
+    function applyLayout() {
+      // Rack position
+      const rInfo = RACK_INFO[state.rack];
+      rackG.position.copy(to3D(rInfo.x, rInfo.y, 0));
+      rackG.rotation.y = rInfo.rotY;
+      rearCymbalG.visible = (state.rack !== 'corner');
+      outletGroup.visible = state.outlets;
+      paGroup.visible = state.showPA;
+      document.getElementById('rack-note').innerHTML = rInfo.note;
+
+      // Stage 2 side wall visibility (auto-hide overlapping panel on the wall where rack sits)
+      stage2B1Meshes.forEach((m) => {
+        if (!state.stage2) { m.visible = false; return; }
+        const overlapsRack = (rInfo.wall === 'B1') && Math.abs(m.userData.x - rInfo.x) < 0.72;
+        m.visible = !overlapsRack;
+      });
+      stage2B2Meshes.forEach((m) => {
+        if (!state.stage2) { m.visible = false; return; }
+        const overlapsRack = (rInfo.wall === 'B2') && Math.abs(m.userData.x - rInfo.x) < 0.72;
+        m.visible = !overlapsRack;
+      });
+
+      // Solo (teaching) vs Group mode
+      const isGroup = state.mode === 'group';
+      if (!isGroup) {
+        throneG.position.copy(to3D(5.05, DRUM_Y, 0));
+        teacherStoolG.position.copy(to3D(5.02, 2.80, 0));
+        // IKEA RÅSKOG cart (rotated 35cm along X x 45cm along Y) cleanly between Sofa (x<=2.25) & BROR (x>=2.82)!
+        cartG.position.copy(to3D(2.52, 0.52, 0));
+        cartG.rotation.y = Math.PI / 2;
+        // Whiteboard (120 x 90 cm) at (2.68, 1.75)
+        const wbX = 2.68, wbY = 1.75;
+        wbG.position.copy(to3D(wbX, wbY, 0));
+        wbG.rotation.y = Math.atan2(5.05 - wbX, DRUM_Y + 0.15 - wbY);
+        // Orange single chair tucked cleanly near A2 left wall (0.72, 1.75), facing diagonally into the lounge & drum kit (L-shape with 2-seat sofa!)
+        const chX = 0.72, chY = 1.75;
+        chairG.position.copy(to3D(chX, chY, 0));
+        chairG.rotation.y = Math.atan2(1.95 - chX, 1.05 - chY);
+        // 2 stacked KYRRE wood stools in front of sofa as compact side/coffee table
+        stool1.position.copy(to3D(1.55, 1.48, 0));
+        stool2.position.copy(to3D(1.55, 1.48, 0.12));
+      } else {
+        throneG.position.copy(to3D(3.15, 1.85, 0));
+        teacherStoolG.position.copy(to3D(2.45, 2.65, 0));
+        cartG.position.copy(to3D(1.75, 1.55, 0));
+        cartG.rotation.y = 0.25;
+        wbG.position.copy(to3D(3.25, 3.18, 0));
+        wbG.rotation.y = Math.atan2(1.80 - 3.25, 1.60 - 3.18);
+        const chX = 0.72, chY = 1.85;
+        chairG.position.copy(to3D(chX, chY, 0));
+        chairG.rotation.y = Math.atan2(1.95 - chX, 1.45 - chY);
+        stool1.position.copy(to3D(1.85, 2.35, 0));
+        stool2.position.copy(to3D(2.62, 1.50, 0));
+      }
+
+      // Independent lighting toggles: pure track lights vs + floor lamps vs floor lamps only
+      trackLights.forEach(({ light, baseIntensity }) => {
+        light.intensity = state.trackOn ? baseIntensity : 0;
+      });
+      matTrackGlow.emissiveIntensity = state.trackOn ? 1.4 : 0.0;
+      beamConeGroup.visible = state.showCones && state.trackOn;
+
+      const lampInt = state.floorLampOn ? (state.trackOn ? 5.5 : 10.5) : 0;
+      lampLight1.intensity = lampInt;
+      lampLight2.intensity = lampInt;
+      matLampShade.emissiveIntensity = state.floorLampOn ? (state.trackOn ? 0.9 : 1.4) : 0.04;
+
+      if (state.trackOn && state.floorLampOn) hemiLight.intensity = 0.62;
+      else if (state.trackOn) hemiLight.intensity = 0.55;
+      else if (state.floorLampOn) hemiLight.intensity = 0.22;
+      else hemiLight.intensity = 0.08;
+    }
+
+    // Camera presets
+    const CAMERAS = {
+      entry:   { pos: [0.35, 3.00, 1.52], tgt: [4.20, 1.75, 1.05], inside: true },
+      teacher: { pos: [5.05, 2.85, 1.38], tgt: [4.20, 1.95, 0.92], inside: true },
+      drummer: { pos: [5.15, 1.80, 1.38], tgt: [1.50, 1.80, 1.05], inside: true },
+      rack:    { pos: [2.25, 2.55, 1.42], tgt: [3.40, 0.20, 1.05], inside: true },
+      lounge:  { pos: [3.20, 2.60, 1.48], tgt: [1.25, 0.95, 0.78], inside: true },
+      iso:     { pos: [-2.40, 5.80, 5.40], tgt: [3.00, 1.80, 0.90], inside: false }
+    };
+
+    let camTargetPos = null;
+    let camTargetLook = null;
+
+    function setCameraPreset(name) {
+      let p = CAMERAS[name] || CAMERAS.entry;
+      let pos = [...p.pos];
+      let tgt = [...p.tgt];
+      if (name === 'rack') {
+        const rInfo = RACK_INFO[state.rack];
+        if (rInfo.wall === 'B1') {
+          pos = [Math.max(1.2, rInfo.x - 1.25), 2.45, 1.42];
+          tgt = [rInfo.x, 0.20, 1.05];
+        } else {
+          pos = [Math.max(0.8, rInfo.x - 1.55), 1.15, 1.42];
+          tgt = [rInfo.x, W - 0.20, 1.05];
+        }
+      }
+      camTargetPos = to3D(pos[0], pos[1], pos[2]);
+      camTargetLook = to3D(tgt[0], tgt[1], tgt[2]);
+      document.querySelectorAll('.cam-btn').forEach((b) => b.classList.toggle('active', b.dataset.cam === name));
+    }
+
+    // UI events
+    const drawer = document.getElementById('drawer');
+    // Collapse drawer by default on narrow mobile screens so 3D viewport is unobstructed
+    if (window.innerWidth < 720) drawer.classList.add('hidden');
+    document.getElementById('btn-drawer').addEventListener('click', () => {
+      drawer.classList.toggle('hidden');
+    });
+
+    document.querySelectorAll('[data-rack]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.rack = btn.dataset.rack;
+        document.querySelectorAll('[data-rack]').forEach((b) => b.classList.toggle('active', b === btn));
+        applyLayout();
+      });
+    });
+
+    document.querySelectorAll('[data-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.mode = btn.dataset.mode;
+        document.querySelectorAll('[data-mode]').forEach((b) => b.classList.toggle('active', b === btn));
+        applyLayout();
+      });
+    });
+
+    document.getElementById('chk-track-light').addEventListener('change', (e) => { state.trackOn = e.target.checked; applyLayout(); });
+    document.getElementById('chk-floor-lamp').addEventListener('change', (e) => { state.floorLampOn = e.target.checked; applyLayout(); });
+    document.getElementById('chk-beam-cones').addEventListener('change', (e) => { state.showCones = e.target.checked; applyLayout(); });
+    document.getElementById('chk-outlets').addEventListener('change', (e) => { state.outlets = e.target.checked; applyLayout(); });
+    document.getElementById('chk-pa').addEventListener('change', (e) => { state.showPA = e.target.checked; applyLayout(); });
+    document.getElementById('chk-stage2').addEventListener('change', (e) => { state.stage2 = e.target.checked; applyLayout(); });
+    document.getElementById('chk-autohide').addEventListener('change', (e) => { state.autoHide = e.target.checked; });
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => setCameraPreset(btn.dataset.cam));
+    });
+
+    controls.addEventListener('start', () => {
+      camTargetPos = null;
+      camTargetLook = null;
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // Init
+    applyLayout();
+    camera.position.copy(to3D(0.35, 2.95, 1.52));
+    controls.target.copy(to3D(4.20, 1.85, 1.10));
+    controls.update();
+
+    function updateWallVisibility() {
+      if (!state.autoHide) {
+        Object.values(wallGroups).forEach((g) => { g.visible = true; });
+        return;
+      }
+      // Hide walls only when camera is outside the room boundary
+      const cx = camera.position.x + L / 2;
+      const cy = camera.position.z + W / 2;
+      const cz = camera.position.y;
+      wallGroups.A1.visible = cx < L + 0.05;
+      wallGroups.A2.visible = cx > -0.05;
+      wallGroups.B1.visible = cy > -0.05;
+      wallGroups.B2.visible = cy < W + 0.05;
+      wallGroups.CEIL.visible = cz < H + 0.05;
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (camTargetPos && camTargetLook) {
+        camera.position.lerp(camTargetPos, 0.12);
+        controls.target.lerp(camTargetLook, 0.12);
+        if (camera.position.distanceTo(camTargetPos) < 0.02) {
+          camera.position.copy(camTargetPos);
+          controls.target.copy(camTargetLook);
+          camTargetPos = null;
+          camTargetLook = null;
+        }
+      }
+      controls.update();
+      updateWallVisibility();
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>
