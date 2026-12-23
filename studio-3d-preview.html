@@ -250,15 +250,15 @@
 
   <aside class="drawer" id="drawer">
     <div>
-      <div class="sec-title">IKEA BROR 層架（85×55×190 cm）位置比較</div>
+      <div class="sec-title">既有黑色網狀層架 ×2（單組 120×45×162 cm）</div>
       <div class="btn-col">
         <button type="button" class="opt-btn active" data-rack="b1mid">
-          位置 1（推薦）：B1 左牆中後段（x = 2.82–3.67 m）
-          <span class="desc">進門斜前方完整展示牆，深 55 cm 可直立收 22" 鼓皮盒，且 B2 動線 100% 暢通</span>
+          方案 B（暫定）：兩組完整兩層並排（B1 x = 2.75–5.15 m）
+          <span class="desc">上下各 73 cm 內高＋頂部空間，取代 IKEA BROR，省去 B1 後段 2 片側牆板</span>
         </button>
-        <button type="button" class="opt-btn" data-rack="corner">
-          位置 2：B2 梁後角落（x = 4.85–5.70 m）
-          <span class="desc">位於老師身後角落，但會與 B2 固定音訊機櫃較擠</span>
+        <button type="button" class="opt-btn" data-rack="b1hl">
+          方案 A（對照）：左組兩層（162 cm）＋ 右組單層矮架（85 cm）
+          <span class="desc">右組維持照片單層高度，不遮擋上方 B1 後段第 4 片吸音板</span>
         </button>
       </div>
     </div>
@@ -430,7 +430,7 @@
     scene.add(lampLight1);
 
     const lampLight2 = new THREE.PointLight(0xffb45c, 0, 6.0, 1.5);
-    lampLight2.position.copy(to3D(4.72, 0.36, 1.55));
+    lampLight2.position.copy(to3D(5.28, 0.42, 1.55));
     scene.add(lampLight2);
 
     // Procedural light wood floor texture (neutral placeholder)
@@ -1173,7 +1173,7 @@
       furnRoot.add(g);
     }
     addFloorLamp(0.45, 0.58);
-    addFloorLamp(4.72, 0.36);
+    addFloorLamp(5.28, 0.42);
 
     // @jmudrums life & studio details: Potted plant near entrance lounge, wall art & glowing sign on B2, standing cymbal row when rack is moved out
     const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.11, 0.30, 16), matPot);
@@ -1233,147 +1233,163 @@
     }
     furnRoot.add(rearCymbalG);
 
-    // 6. REAL IKEA TAIWAN "BROR" HEAVY-DUTY HIGH SHELVING UNIT (85 cm W x 55 cm D x 190 cm H, 130 kg/shelf)
-    // Dedicated to: 6 x 14" Snare Drums (3 shelves x 2) + Bottom 22"-14" Drumheads & Headphones + Top 10 doz Sticks & 5x12" Pads
-    const rackG = new THREE.Group();
-    const rackW = 0.85, rackD = 0.55, rackH = 1.90;
-    for (const dx of [-rackW / 2 + 0.02, rackW / 2 - 0.02]) {
-      for (const dz of [-rackD / 2 + 0.02, rackD / 2 - 0.02]) {
-        const up = new THREE.Mesh(new THREE.BoxGeometry(0.034, rackH, 0.034), matBlackMetal);
-        up.position.set(dx, rackH / 2, dz);
-        up.castShadow = true;
-        rackG.add(up);
+    // 6. USER'S 2 EXISTING BLACK WIRE-MESH SHELVING UNITS (each 120 cm W x 45 cm D, 2 x 73 cm inner bays = 162 cm H + top!)
+    // Placed side-by-side on B1 x = 2.75..5.15 m (total width 240 cm, y = 0.02..0.47 m, 50 cm clear of drum Ride cymbal!)
+    const matWire = new THREE.MeshStandardMaterial({ color: '#1b1e23', roughness: 0.45, metalness: 0.55 });
+    const matWireMesh = new THREE.MeshStandardMaterial({ color: '#262b33', roughness: 0.6, metalness: 0.4 });
+    const matDehum = new THREE.MeshStandardMaterial({ color: '#e8ecf0', roughness: 0.35 });
+
+    function buildWireRackFrame(w, d, twoTier = true) {
+      const g = new THREE.Group();
+      const shelfYs = twoTier ? [0.08, 0.85, 1.62] : [0.08, 0.85]; // 73 cm clear inner height per tier!
+      const totalH = twoTier ? 1.64 : 0.87;
+      for (const dx of [-w / 2 + 0.02, w / 2 - 0.02]) {
+        for (const dz of [-d / 2 + 0.02, d / 2 - 0.02]) {
+          const post = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, totalH, 10), matWire);
+          post.position.set(dx, totalH / 2, dz);
+          post.castShadow = true;
+          g.add(post);
+        }
       }
+      for (const sy of shelfYs) {
+        // Outer tubular rim + dark wire mesh deck
+        const deck = new THREE.Mesh(new THREE.BoxGeometry(w, 0.036, d), matWireMesh);
+        deck.position.set(0, sy, 0);
+        deck.castShadow = true; deck.receiveShadow = true;
+        g.add(deck);
+      }
+      return g;
     }
-    // 5 Adjustable Shelves: bottom 62cm bay (0.08->0.70), then 3 snare bays (0.70, 1.02, 1.34), top stock bay (1.66)
-    const brorShelves = [0.08, 0.70, 1.02, 1.34, 1.66];
-    for (const sy of brorShelves) {
-      const sh = new THREE.Mesh(new THREE.BoxGeometry(rackW, 0.024, rackD), matWoodWarm);
-      sh.position.set(0, sy, 0);
-      sh.castShadow = true; sh.receiveShadow = true;
-      rackG.add(sh);
-    }
-    // Bottom bay (z = 0.092..0.688): Upright 22"-14" Drumhead Boxes + Pedal Bin + 3 Boxed New Headphones
+
+    // LEFT UNIT (x = 2.75..3.95 m, center 3.35 m, y = 0.245 m) — Always full 2-tier (162 cm + top)
+    const rackLeftG = buildWireRackFrame(1.20, 0.45, true);
+    // Bottom bay (z = 0.098..0.832, 73 cm clear!): Upright 22"-14" drumhead boxes + 2 vertical snares + Iron Cobra pedal & hardcase
     const headBoxes = [
-      { x: -0.34, sz: 0.58, th: 0.032, col: '#e8e2d5' },
-      { x: -0.295, sz: 0.58, th: 0.032, col: '#d8d2c5' },
-      { x: -0.25, sz: 0.53, th: 0.030, col: '#ece6da' },
-      { x: -0.205, sz: 0.44, th: 0.028, col: '#dcd6c9' },
-      { x: -0.165, sz: 0.39, th: 0.028, col: '#e8e2d5' }
+      { x: -0.52, sz: 0.58, th: 0.03, col: '#e8e2d5' },
+      { x: -0.48, sz: 0.58, th: 0.03, col: '#d8d2c5' },
+      { x: -0.44, sz: 0.52, th: 0.028, col: '#ece6da' },
+      { x: -0.40, sz: 0.43, th: 0.026, col: '#dcd6c9' }
     ];
     for (const hb of headBoxes) {
       const box = new THREE.Mesh(
-        new THREE.BoxGeometry(hb.th, hb.sz, Math.min(hb.sz, rackD - 0.03)),
+        new THREE.BoxGeometry(hb.th, hb.sz, 0.42),
         new THREE.MeshStandardMaterial({ color: hb.col, roughness: 0.85 })
       );
-      box.position.set(hb.x, 0.092 + hb.sz / 2, 0);
-      box.castShadow = true;
-      rackG.add(box);
+      box.position.set(hb.x, 0.098 + hb.sz / 2, 0);
+      rackLeftG.add(box);
     }
-    const pedalBox = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.24, 0.42), matBlackMetal);
-    pedalBox.position.set(0.18, 0.092 + 0.12, 0);
-    pedalBox.castShadow = true;
-    rackG.add(pedalBox);
-    for (let h = 0; h < 3; h++) {
-      const hpBox = new THREE.Mesh(
-        new THREE.BoxGeometry(0.22, 0.09, 0.20),
-        new THREE.MeshStandardMaterial({ color: h % 2 === 0 ? '#2c3540' : '#3a4654', roughness: 0.6 })
-      );
-      hpBox.position.set(0.18, 0.092 + 0.24 + 0.045 + h * 0.092, 0.02);
-      rackG.add(hpBox);
+    // 2 snares standing upright (like in user's photo!) + black pedal hardcase
+    for (const sn of [{ x: -0.22, mat: matBlackMetal }, { x: -0.02, mat: matWoodWarm }]) {
+      const s = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.15, 22), sn.mat);
+      s.rotation.z = Math.PI / 2;
+      s.position.set(sn.x, 0.098 + 0.18, 0);
+      s.castShadow = true;
+      rackLeftG.add(s);
     }
+    const hardCase = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.46, 0.34), matBlackMetal);
+    hardCase.position.set(0.36, 0.098 + 0.23, 0);
+    hardCase.castShadow = true;
+    rackLeftG.add(hardCase);
 
-    // 6 x 14" Snare Drums across 3 dedicated shelves (2 per shelf, zero mixing with books!)
-    const snareMats = [matDrumShell, matChrome, matBrass, matWoodDark, matBlackMetal, matDrumShell];
-    const snareLevels = [0.712, 1.032, 1.352];
-    let sIdx = 0;
-    for (const lv of snareLevels) {
-      for (const sx of [-0.20, 0.20]) {
-        const sMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.175, 0.175, 0.145, 22), snareMats[sIdx % snareMats.length]);
-        sMesh.position.set(sx, lv + 0.073, 0);
-        sMesh.castShadow = true;
-        rackG.add(sMesh);
-        const sHead = new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.165, 0.150, 22), matDrumHead);
-        sHead.position.set(sx, lv + 0.073, 0);
-        rackG.add(sHead);
-        sIdx++;
-      }
+    // Middle tier (z = 0.868..1.602, 73 cm clear!): 3 Snares side by side (120 cm fits 3 snares cleanly!) + Steve Gadd framed poster behind!
+    const snareRowMid = [
+      { x: -0.38, mat: matWoodWarm, h: 0.11 },
+      { x: 0.00, mat: new THREE.MeshStandardMaterial({ color: '#7a1c24', roughness: 0.32 }), h: 0.145 },
+      { x: 0.38, mat: matWoodDark, h: 0.165 }
+    ];
+    for (const sn of snareRowMid) {
+      const s = new THREE.Mesh(new THREE.CylinderGeometry(0.175, 0.175, sn.h, 22), sn.mat);
+      s.position.set(sn.x, 0.868 + sn.h / 2, 0.03);
+      s.castShadow = true;
+      rackLeftG.add(s);
+      const hd = new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.165, sn.h + 0.005, 22), matDrumHead);
+      hd.position.set(sn.x, 0.868 + sn.h / 2, 0.03);
+      rackLeftG.add(hd);
     }
+    // Framed Steve Gadd poster leaning behind mid snares
+    const gaddFrame = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.46, 0.025), matBlackMetal);
+    gaddFrame.position.set(0, 0.868 + 0.23, -0.17);
+    const gaddArt = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.38, 0.006), matPoster1);
+    gaddArt.position.set(0, 0.868 + 0.23, -0.155);
+    rackLeftG.add(gaddFrame, gaddArt);
 
-    // Top shelf (y = 1.672): Left = 10 Dozen New Drumsticks Crate, Right = 5 x 12" Boxed Practice Pads
-    const stickCrate = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.18, 0.43), matWoodDark);
-    stickCrate.position.set(-0.20, 1.672 + 0.09, 0);
-    stickCrate.castShadow = true;
-    rackG.add(stickCrate);
-    const matStick = new THREE.MeshStandardMaterial({ color: '#e6cfa3', roughness: 0.55 });
-    for (let sx = 0; sx < 6; sx++) {
-      for (let sy = 0; sy < 3; sy++) {
-        const st = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.42, 6), matStick);
-        st.rotation.x = Math.PI / 2;
-        st.position.set(-0.33 + sx * 0.052, 1.672 + 0.05 + sy * 0.055, 0.02);
-        rackG.add(st);
-      }
-    }
+    // Top deck (z = 1.638+): 10 dozen drumsticks crate + 5 x 12" boxed practice pads + 6th snare
+    const stickCrate = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.18, 0.41), matWoodDark);
+    stickCrate.position.set(-0.36, 1.638 + 0.09, 0);
+    rackLeftG.add(stickCrate);
     for (let p = 0; p < 5; p++) {
       const padBox = new THREE.Mesh(
         new THREE.BoxGeometry(0.33, 0.04, 0.33),
         new THREE.MeshStandardMaterial({ color: p % 2 === 0 ? '#d8d2c7' : '#58606b', roughness: 0.75 })
       );
-      padBox.position.set(0.20, 1.672 + 0.02 + p * 0.042, 0.02);
-      padBox.castShadow = true;
-      rackG.add(padBox);
+      padBox.position.set(0.05, 1.638 + 0.02 + p * 0.042, 0);
+      rackLeftG.add(padBox);
     }
-    furnRoot.add(rackG);
+    const snare6 = new THREE.Mesh(new THREE.CylinderGeometry(0.175, 0.175, 0.14, 22), matChrome);
+    snare6.position.set(0.41, 1.638 + 0.07, 0);
+    rackLeftG.add(snare6);
 
-    // 6B. COMPANION LOW BOOK & GEAR CABINET (IKEA BROR Low Unit 85 x 40 x 76 cm — sits BELOW 85cm acoustic panels on B1!)
-    // Placed beside BROR High Unit at B1 x = 3.65..4.50 m (y = 0.02..0.42 m), holding 36-40 large books stacked SIDE-BY-SIDE!
-    const lowCabG = new THREE.Group();
-    const lcW = 0.85, lcD = 0.40, lcH = 0.76;
-    for (const dx of [-lcW / 2 + 0.02, lcW / 2 - 0.02]) {
-      for (const dz of [-lcD / 2 + 0.02, lcD / 2 - 0.02]) {
-        const up = new THREE.Mesh(new THREE.BoxGeometry(0.03, lcH, 0.03), matBlackMetal);
-        up.position.set(dx, lcH / 2, dz);
-        up.castShadow = true;
-        lowCabG.add(up);
-      }
-    }
-    for (const sy of [0.08, 0.42, lcH]) {
-      const sh = new THREE.Mesh(new THREE.BoxGeometry(lcW, 0.024, lcD), matWoodWarm);
-      sh.position.set(0, sy, 0);
-      sh.castShadow = true; sh.receiveShadow = true;
-      lowCabG.add(sh);
-    }
-    // Middle shelf (z = 0.432): ~36-40 Softcover Large Drum Method Books STACKED FLAT SIDE-BY-SIDE (Left & Right piles, NO front-to-back blocking!)
-    const bookColors = ['#243a54', '#8c3b32', '#d4a359', '#3b5c49', '#4a4e57', '#b8622a', '#e2dcd0'];
-    for (const bx of [-0.20, 0.20]) {
-      for (let b = 0; b < 18; b++) {
-        const bThick = 0.0085;
-        const bk = new THREE.Mesh(
-          new THREE.BoxGeometry(0.305, bThick, 0.23),
-          new THREE.MeshStandardMaterial({ color: bookColors[(b + (bx > 0 ? 3 : 0)) % bookColors.length], roughness: 0.8 })
+    rackLeftG.position.copy(to3D(3.35, 0.245, 0));
+    furnRoot.add(rackLeftG);
+
+    // RIGHT UNIT (x = 3.95..5.15 m, center 4.55 m, y = 0.245 m) — Supports Plan B (2-tier 162cm) vs Plan A (1-tier 85cm)
+    const rackRightHighG = buildWireRackFrame(1.20, 0.45, true);
+    const rackRightLowG = buildWireRackFrame(1.20, 0.45, false);
+
+    function populateRightUnitShared(targetG, includeUpper) {
+      // Bottom bay (z = 0.098..0.832): Dehumidifier + Boxed New Headphones x3 + Misc Gear Bins
+      const dehum = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.54, 0.26), matDehum);
+      dehum.position.set(0.36, 0.098 + 0.27, 0.04);
+      dehum.castShadow = true;
+      targetG.add(dehum);
+      for (let h = 0; h < 3; h++) {
+        const hpBox = new THREE.Mesh(
+          new THREE.BoxGeometry(0.22, 0.09, 0.20),
+          new THREE.MeshStandardMaterial({ color: h % 2 === 0 ? '#2c3540' : '#3a4654', roughness: 0.6 })
         );
-        bk.rotation.y = ((b % 5) - 2) * 0.015;
-        bk.position.set(bx, 0.432 + bThick / 2 + b * (bThick + 0.0008), 0.02);
-        bk.castShadow = true;
-        lowCabG.add(bk);
+        hpBox.position.set(-0.42, 0.098 + 0.045 + h * 0.092, 0);
+        targetG.add(hpBox);
+      }
+      const gearBin = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.28, 0.36), matBlackMetal);
+      gearBin.position.set(-0.04, 0.098 + 0.14, 0);
+      targetG.add(gearBin);
+
+      // Middle tier (z = 0.868): 36-40 Large Softcover Drum Books STACKED FLAT SIDE-BY-SIDE (2 wide piles) + 12" Teaching Pad!
+      const bookColors = ['#243a54', '#8c3b32', '#d4a359', '#3b5c49', '#4a4e57', '#b8622a', '#e2dcd0'];
+      for (const bx of [-0.38, -0.02]) {
+        for (let b = 0; b < 18; b++) {
+          const bThick = 0.0085;
+          const bk = new THREE.Mesh(
+            new THREE.BoxGeometry(0.305, bThick, 0.23),
+            new THREE.MeshStandardMaterial({ color: bookColors[(b + (bx > -0.2 ? 3 : 0)) % bookColors.length], roughness: 0.8 })
+          );
+          bk.rotation.y = ((b % 5) - 2) * 0.015;
+          bk.position.set(bx, 0.868 + bThick / 2 + b * (bThick + 0.0008), 0.02);
+          bk.castShadow = true;
+          targetG.add(bk);
+        }
+      }
+      const teachPad12 = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.155, 0.026, 8), matTrap);
+      teachPad12.position.set(0.36, 0.868 + 0.015, 0);
+      targetG.add(teachPad12);
+
+      if (includeUpper) {
+        // Top deck (z = 1.638+): 2 neat storage bins for extra parts/cables/bags
+        for (const bx of [-0.30, 0.26]) {
+          const bin = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.26, 0.36), matFabricSofa);
+          bin.position.set(bx, 1.638 + 0.13, 0);
+          bin.castShadow = true;
+          targetG.add(bin);
+        }
       }
     }
-    // Top surface (z = 0.772): 12" Teaching Practice Pad ready to grab + Stick Cup
-    const teachPad12 = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.155, 0.026, 8), matTrap);
-    teachPad12.position.set(-0.18, lcH + 0.025, 0);
-    teachPad12.castShadow = true;
-    lowCabG.add(teachPad12);
-    const deskStickCup = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.05, 0.18, 12), matBlackMetal);
-    deskStickCup.position.set(0.24, lcH + 0.10, 0);
-    lowCabG.add(deskStickCup);
-    // Bottom shelf (z = 0.092): 2 misc storage bins
-    for (const bx of [-0.20, 0.20]) {
-      const bin = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.22, 0.34), matFabricSofa);
-      bin.position.set(bx, 0.092 + 0.11, 0);
-      lowCabG.add(bin);
-    }
-    lowCabG.position.copy(to3D(4.06, 0.22, 0));
-    furnRoot.add(lowCabG);
+    populateRightUnitShared(rackRightHighG, true);
+    populateRightUnitShared(rackRightLowG, false);
+    rackRightHighG.position.copy(to3D(4.55, 0.245, 0));
+    rackRightLowG.position.copy(to3D(4.55, 0.245, 0));
+    furnRoot.add(rackRightHighG, rackRightLowG);
+
+    const rackG = rackLeftG; // alias for camera helper
 
     // STATE & LAYOUT UPDATERS
     const state = {
@@ -1390,35 +1406,34 @@
 
     const RACK_INFO = {
       b1mid: {
-        wall: 'B1', x: 3.16, y: 0.30, rotY: 0,
-        note: '<strong>高櫃＋矮櫃雙櫃組合（B1 x=2.74–4.48 m）</strong>：左座 IKEA BROR 高櫃（85×55×190 cm）專放 6 顆小鼓＋22"鼓皮＋10打鼓棒＋5個12"打點板盒；右座 BROR 矮櫃（85×40×76 cm，低於上方吸音板）專責左右平放 36–40 本大開本教材與雜物。'
+        wall: 'B1', x: 3.95, y: 0.245, twoHigh: true,
+        note: '<strong>方案 B：既有黑色網架 ×2 全組兩層（B1 x=2.75–5.15 m，單組 120×45×162 cm）</strong>：上下各 73 cm 內高＋頂部空間，容納 6 顆小鼓、Steve Gadd 海報、22" 鼓皮、36–40 本左右平放教材、10 打鼓棒、打點板與除濕機；B1 後段 2 片側牆板可省去，靠滿載網架提供自然後段擴散。'
       },
-      corner: {
-        wall: 'B2', x: 5.27, y: W - 0.30, rotY: 0,
-        note: '<strong>目前位置 2（B2 梁後角落 x=4.85–5.70 m）</strong>：位於老師身後角落，會與 B2 固定音訊機櫃較擠。'
+      b1hl: {
+        wall: 'B1', x: 3.95, y: 0.245, twoHigh: false,
+        note: '<strong>方案 A：左組兩層（162 cm）＋ 右組單層矮架（85 cm）</strong>：右組維持照片單層高度，上方保留 B1 第 4 片側牆吸音板。'
       }
     };
 
     function applyLayout() {
-      // Rack position
-      const rInfo = RACK_INFO[state.rack];
-      rackG.position.copy(to3D(rInfo.x, rInfo.y, 0));
-      rackG.rotation.y = rInfo.rotY;
-      rearCymbalG.visible = (state.rack !== 'corner');
+      // Wire-mesh rack Plan B (both 2-tier) vs Plan A (left 2-tier + right 1-tier)
+      const rInfo = RACK_INFO[state.rack] || RACK_INFO.b1mid;
+      rackRightHighG.visible = rInfo.twoHigh;
+      rackRightLowG.visible = !rInfo.twoHigh;
+      rearCymbalG.visible = true;
       outletGroup.visible = state.outlets;
       paGroup.visible = state.showPA;
       document.getElementById('rack-note').innerHTML = rInfo.note;
 
-      // Stage 2 side wall visibility (auto-hide overlapping panel on the wall where rack sits)
+      // Stage 2 side wall visibility: Plan B omits B1-3 (x=3.55) & B1-4 (x=4.35); Plan A omits only B1-3 (x=3.55)
       stage2B1Meshes.forEach((m) => {
         if (!state.stage2) { m.visible = false; return; }
-        const overlapsRack = (rInfo.wall === 'B1') && Math.abs(m.userData.x - rInfo.x) < 0.72;
-        m.visible = !overlapsRack;
+        const blockedByLeft = Math.abs(m.userData.x - 3.35) < 0.65;
+        const blockedByRight = rInfo.twoHigh && Math.abs(m.userData.x - 4.55) < 0.65;
+        m.visible = !(blockedByLeft || blockedByRight);
       });
       stage2B2Meshes.forEach((m) => {
-        if (!state.stage2) { m.visible = false; return; }
-        const overlapsRack = (rInfo.wall === 'B2') && Math.abs(m.userData.x - rInfo.x) < 0.72;
-        m.visible = !overlapsRack;
+        m.visible = state.stage2;
       });
 
       // Solo (teaching) vs Group mode
